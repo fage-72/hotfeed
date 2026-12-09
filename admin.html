@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>HotFeed 관리자</title>
+<meta name="robots" content="noindex, nofollow" />
+<meta name="theme-color" content="#0f2b28" />
+<style>
+  :root {
+    --bg: #f7f9f8;
+    --surface: #ffffff;
+    --surface-2: #f4f6f5;
+    --text: #1f2937;
+    --text-strong: #131b17;
+    --muted: #6b7280;
+    --line: #e5ebe8;
+    --accent: #20b486;
+    --accent-ink: #0f7c60;
+    --accent-soft: #e6f7f1;
+    --ink: #222629;
+    --ink-2: #0f2b28;
+    --danger: #d9534f;
+    --danger-soft: #fdecec;
+    --amber: #b45309;
+    --amber-soft: #fdf3e2;
+    --radius: 16px;
+    --shadow: 0 10px 30px -18px rgba(15, 43, 40, 0.45);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font-family: inherit; cursor: pointer; }
+  input, select, textarea { font-family: inherit; font-size: 14px; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 16px;
+    background: var(--ink-2);
+    color: #fff;
+    box-shadow: 0 6px 20px -14px rgba(0,0,0,.6);
+  }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; letter-spacing: -.02em; }
+  .brand-mark {
+    width: 22px; height: 22px; border-radius: 7px;
+    background: linear-gradient(135deg, #4fd1b0, #20b486 60%, #0f7c60);
+    box-shadow: inset 0 -3px 6px rgba(0,0,0,.18);
+    position: relative;
+  }
+  .brand-mark::after {
+    content: ''; position: absolute; inset: 6px 5px 5px;
+    border: 2px solid rgba(255,255,255,.92); border-bottom: none;
+    border-radius: 8px 8px 0 0;
+  }
+  .brand small { font-weight: 600; opacity: .62; font-size: 11.5px; letter-spacing: 0; }
+  .top-actions { display: flex; align-items: center; gap: 8px; }
+  .btn-ghost-dark {
+    background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.18);
+    padding: 7px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+  }
+  .btn-ghost-dark:hover { background: rgba(255,255,255,.18); }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 18px 16px 80px; }
+
+  /* 로그인 */
+  .login-card {
+    max-width: 380px; margin: 12vh auto 0; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 22px; padding: 26px 22px;
+    box-shadow: var(--shadow); text-align: center;
+  }
+  .login-card h1 { margin: 4px 0 6px; font-size: 21px; letter-spacing: -.03em; color: var(--text-strong); }
+  .login-card p { margin: 0 0 18px; color: var(--muted); font-size: 13px; }
+  .login-card input {
+    width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--surface-2); margin-bottom: 10px; letter-spacing: .02em;
+  }
+  .login-card input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .login-err { min-height: 18px; color: var(--danger); font-size: 12.5px; margin-bottom: 8px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 1px solid var(--line); background: var(--surface);
+    color: var(--text); padding: 10px 14px; border-radius: 12px;
+    font-size: 13px; font-weight: 700; transition: .15s;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent-ink); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-ink); border-color: var(--accent-ink); color: #fff; }
+  .btn-danger { color: var(--danger); border-color: #f3cfcf; background: var(--danger-soft); }
+  .btn-block { width: 100%; padding: 13px; font-size: 14px; border-radius: 13px; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+  .stat b { display: block; font-size: 18px; color: var(--text-strong); letter-spacing: -.02em; }
+  .stat span { font-size: 11.5px; color: var(--muted); }
+
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--surface-2); padding: 5px; border-radius: 14px; margin-bottom: 16px; }
+  .tab { border: none; background: none; padding: 10px; border-radius: 10px; font-weight: 800; color: var(--muted); font-size: 13.5px; }
+  .tab.active { background: var(--surface); color: var(--accent-ink); box-shadow: 0 4px 12px -8px rgba(0,0,0,.4); }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .panel-head h2 { margin: 0; font-size: 16px; letter-spacing: -.02em; color: var(--text-strong); }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 14px; margin-bottom: 10px;
+  }
+  .deal-row { display: flex; gap: 12px; align-items: flex-start; }
+  .deal-thumb {
+    width: 68px; height: 68px; border-radius: 10px; object-fit: cover;
+    background: var(--surface-2); flex: none; border: 1px solid var(--line);
+  }
+  .deal-main { flex: 1; min-width: 0; }
+  .deal-title { font-weight: 800; color: var(--text-strong); font-size: 14.5px; letter-spacing: -.02em; margin-bottom: 3px; }
+  .deal-meta { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .deal-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .deal-actions .btn { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
+
+  .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+  .pill-live { background: var(--accent-soft); color: var(--accent-ink); }
+  .pill-wait { background: var(--amber-soft); color: var(--amber); }
+  .pill-end { background: #eef1f0; color: #6b7280; }
+  .pill-cancel { background: var(--danger-soft); color: var(--danger); }
+  .pill-paid { background: #e8f1ff; color: #1d4ed8; }
+  .pill-ship { background: #efe9ff; color: #6d28d9; }
+  .pill-done { background: #e7f6ee; color: #047857; }
+
+  /* 폼 */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 11px 12px; border-radius: 11px; border: 1px solid var(--line);
+    background: var(--surface-2); color: var(--text);
+  }
+  .field textarea { min-height: 90px; resize: vertical; line-height: 1.6; }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: 2px solid var(--accent-soft); border-color: var(--accent); background: #fff;
+  }
+  .hint { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+  .editor-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
+  .editor-head h3 { margin: 0; font-size: 15.5px; color: var(--text-strong); }
+  .editor-actions { display: flex; gap: 8px; margin-top: 6px; }
+  .editor-actions .btn { flex: 1; padding: 13px; }
+
+  .img-row { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+  .img-preview { width: 92px; height: 92px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); }
+  .detail-thumbs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .detail-thumb { position: relative; width: 70px; height: 88px; border-radius: 9px; overflow: hidden; border: 1px solid var(--line); }
+  .detail-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .detail-thumb button {
+    position: absolute; top: 2px; right: 2px; width: 20px; height: 20px; border-radius: 999px;
+    border: none; background: rgba(0,0,0,.65); color: #fff; font-size: 11px; line-height: 1; padding: 0;
+  }
+  .file-btn { position: relative; overflow: hidden; }
+  .file-btn input[type=file] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+
+  /* 주문 */
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .chip {
+    border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+    padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  }
+  .chip.active { background: var(--ink-2); color: #fff; border-color: var(--ink-2); }
+  .search { flex: 1; min-width: 150px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); }
+  .order-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+  .order-no { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 700; color: var(--text-strong); }
+  .order-lines { font-size: 12.5px; color: var(--muted); line-height: 1.65; }
+  .order-lines b { color: var(--text); }
+  .order-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .order-actions .btn { padding: 6px 10px; font-size: 11.5px; border-radius: 9px; }
+  .order-actions .btn.current { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
+
+  .empty { text-align: center; color: var(--muted); padding: 30px 10px; font-size: 13px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(8px);
+    background: var(--ink); color: #fff; padding: 11px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: .2s; z-index: 60;
+    box-shadow: 0 12px 28px -12px rgba(0,0,0,.5); max-width: 90vw;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .print-only { display: none; }
+
+  @media print {
+    body * { visibility: hidden !important; }
+    #printArea, #printArea * { visibility: visible !important; }
+    #printArea {
+      display: block !important; position: fixed; inset: 0; background: #fff; color: #000;
+      padding: 18px; font-size: 13px; line-height: 1.6;
+    }
+  }
+  @media (max-width: 640px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .stat b { font-size: 15px; }
+    .stat { padding: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-mark" aria-hidden="true"></span> HotFeed <small>관리자</small></div>
+  <div class="top-actions">
+    <a class="btn-ghost-dark" href="/" style="text-decoration:none;">손님 화면</a>
+    <button class="btn-ghost-dark" id="btnLogout" style="display:none;">로그아웃</button>
+  </div>
+</header>
+
+<!-- 로그인 -->
+<section class="wrap" id="loginView">
+  <div class="login-card">
+    <div class="brand" style="justify-content:center; color:var(--ink-2); margin-bottom:8px;">
+      <span class="brand-mark" aria-hidden="true"></span> HotFeed
+    </div>
+    <h1>관리자 로그인</h1>
+    <p>딜·주문을 관리하려면 관리자 비밀번호를 입력하세요.</p>
+    <input type="password" id="loginPw" placeholder="관리자 비밀번호" autocomplete="current-password" />
+    <div class="login-err" id="loginErr"></div>
+    <button class="btn btn-primary btn-block" id="btnLogin">로그인</button>
+  </div>
+</section>
+
+<!-- 관리자 화면 -->
+<main class="wrap" id="appView" style="display:none;">
+  <div class="stats">
+    <div class="stat"><b id="statOrders">0</b><span>유효 주문</span></div>
+    <div class="stat"><b id="statToday">0</b><span>오늘 주문</span></div>
+    <div class="stat"><b id="statRevenue">0원</b><span>주문 금액</span></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="deals">딜 관리</button>
+    <button class="tab" data-tab="orders">주문 관리</button>
+  </div>
+
+  <section class="panel active" id="panelDeals">
+    <div class="panel-head">
+      <h2>딜 목록</h2>
+      <button class="btn btn-primary" id="btnNewDeal">+ 새 딜 등록</button>
+    </div>
+    <div id="dealList"></div>
+
+    <div id="editor" class="card" style="display:none; margin-top:14px;">
+      <div class="editor-head">
+        <h3 id="editorTitle">새 딜 등록</h3>
+        <button class="btn" id="btnCloseEditor" style="padding:7px 11px; font-size:12px;">닫기</button>
+      </div>
+      <div class="field">
+        <label>상품명 *</label>
+        <input type="text" id="fTitle" placeholder="예: 돈 프리미어 수제 등심 돈까스 밀키트 (4인분)" />
+      </div>
+      <div class="field">
+        <label>한 줄 부제</label>
+        <input type="text" id="fSubtitle" placeholder="예: 일원동 매장 그대로 · 국내산 생등심" />
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>상단 배지</label>
+          <input type="text" id="fBadge" placeholder="예: 72시간 한정 특가" />
+        </div>
+        <div class="field">
+          <label>수령 방식</label>
+          <select id="fDeliveryMode">
+            <option value="both">택배 배송 + 매장 픽업</option>
+            <option value="delivery">택배 배송만</option>
+            <option value="pickup">매장 픽업만</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>정가 (원)</label>
+          <input type="number" id="fOrig" min="0" />
+        </div>
+        <div class="field">
+          <label>판매가 (원) *</label>
+          <input type="number" id="fSale" min="0" />
+        </div>
+        <div class="field">
+          <label>한정 수량 (개)</label>
+          <input type="number" id="fStock" min="1" />
+        </div>
+        <div class="field">
+          <label>1회 최대 주문 (개)</label>
+          <input type="number" id="fPerOrder" min="1" />
+        </div>
+        <div class="field">
+          <label>판매 시작 *</label>
+          <input type="datetime-local" id="fStart" />
+        </div>
+        <div class="field">
+          <label>판매 마감 *</label>
+          <input type="datetime-local" id="fDeadline" />
+        </div>
+        <div class="field">
+          <label>기본 배송비 (원)</label>
+          <input type="number" id="fShip" min="0" />
+        </div>
+        <div class="field">
+          <label>무료배송 기준 (원, 0=없음)</label>
+          <input type="number" id="fFreeMin" min="0" />
+        </div>
+      </div>
+      <div class="field">
+        <label>픽업 주소</label>
+        <input type="text" id="fPickup" placeholder="예: 서울 강남구 일원로9길 22 2층 (돈 프리미어)" />
+      </div>
+      <div class="field">
+        <label>입금 안내</label>
+        <textarea id="fPayGuide" placeholder="예: 국민 123-456-789012 (예금주: 이장희)"></textarea>
+      </div>
+      <div class="field">
+        <label>상품 설명</label>
+        <textarea id="fDesc" placeholder="• 구성&#10;• 보관 방법&#10;• 픽업 안내"></textarea>
+      </div>
+      <div class="field">
+        <label>대표 이미지</label>
+        <div class="img-row">
+          <img class="img-preview" id="imgPreview" alt="대표 이미지 미리보기" />
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <label class="btn file-btn">📷 사진 선택 / 촬영<input type="file" accept="image/*" id="fileMain" /></label>
+            <button class="btn" type="button" id="btnResetImg">기본 이미지로</button>
+          </div>
+        </div>
+        <div class="hint">가로 900px 정도면 충분합니다. 업로드 시 자동으로 줄여서 저장합니다.</div>
+      </div>
+      <div class="field">
+        <label>상세 이미지 (최대 10장)</label>
+        <div class="detail-thumbs" id="detailThumbs"></div>
+        <label class="btn file-btn" style="margin-top:8px;">🖼️ 상세 이미지 추가<input type="file" accept="image/*" multiple id="fileDetail" /></label>
+      </div>
+      <div class="field" style="display:flex; align-items:center; gap:8px;">
+        <input type="checkbox" id="fPaused" style="width:auto;" />
+        <label for="fPaused" style="margin:0;">판매 일시 중지</label>
+      </div>
+      <div class="editor-actions">
+        <button class="btn btn-primary" id="btnSaveDeal">저장</button>
+        <button class="btn" id="btnCancelDeal">취소</button>
+      </div>
+      <div id="editorMsg" class="hint"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="panelOrders">
+    <div class="panel-head">
+      <h2>주문 관리</h2>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn" id="btnCsv" style="padding:8px 12px; font-size:12px;">📥 CSV 내려받기</button>
+        <button class="btn" id="btnRefresh" style="padding:8px 12px; font-size:12px;">↻ 새로고침</button>
+      </div>
+    </div>
+    <div class="filters" id="orderFilters"></div>
+    <div style="display:flex; gap:6px; margin-bottom:12px;">
+      <input class="search" id="orderSearch" placeholder="주문번호 · 이름 · 연락처 검색" />
+    </div>
+    <div id="orderList"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+<div id="printArea" class="print-only"></div>
+
+<script>
+  const API = 'https://hotfeed.shootjh.workers.dev';
+  const STATUSES = ['입금대기', '입금확인', '배송준비', '발송완료', '취소'];
+  const STATUS_CLASS = { '입금대기': 'pill-wait', '입금확인': 'pill-paid', '배송준비': 'pill-ship', '발송완료': 'pill-done', '취소': 'pill-cancel' };
+  const KEY_STORE = 'hf_admin_key';
+
+  let key = sessionStorage.getItem(KEY_STORE) || '';
+  let deals = [];
+  let orders = [];
+  let editing = null;      // 편집 중인 딜 id (null = 신규)
+  let draft = {};          // 편집 중 임시 값
+  let orderFilter = '';
+  let orderQuery = '';
+
+  const $ = (id) => document.getElementById(id);
+  const won = (n) => Number(n || 0).toLocaleString('ko-KR') + '원';
+
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  async function api(path, opts = {}) {
+    const headers = Object.assign({}, opts.headers || {});
+    if (key) headers['X-Admin-Key'] = key;
+    if (opts.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+    const res = await fetch(API + path, { ...opts, headers });
+    let data = null;
+    try { data = await res.json(); } catch (_) { data = null; }
+    if (res.status === 401) {
+      logout();
+      throw new Error('로그인이 필요합니다.');
+    }
+    if (!data) throw new Error('서버 응답을 읽지 못했습니다.');
+    if (!data.ok) throw new Error(data.error || '요청에 실패했습니다.');
+    return data;
+  }
+
+  /* ── 로그인 ─────────────────────────────── */
+  async function login() {
+    const pw = $('loginPw').value.trim();
+    $('loginErr').textContent = '';
+    if (!pw) { $('loginErr').textContent = '비밀번호를 입력해 주세요.'; return; }
+    $('btnLogin').disabled = true;
+    try {
+      const res = await fetch(API + '/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pw }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) { $('loginErr').textContent = data.error || '비밀번호가 올바르지 않습니다.'; return; }
+      key = pw;
+      sessionStorage.setItem(KEY_STORE, key);
+      $('loginPw').value = '';
+      showApp();
+      await refreshAll();
+    } catch (_) {
+      $('loginErr').textContent = '서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.';
+    } finally {
+      $('btnLogin').disabled = false;
+    }
+  }
+
+  function logout() {
+    key = '';
+    sessionStorage.removeItem(KEY_STORE);
+    $('appView').style.display = 'none';
+    $('loginView').style.display = 'block';
+    $('btnLogout').style.display = 'none';
+  }
+
+  function showApp() {
+    $('loginView').style.display = 'none';
+    $('appView').style.display = 'block';
+    $('btnLogout').style.display = 'inline-flex';
+  }
+
+  /* ── 데이터 ─────────────────────────────── */
+  async function refreshAll() {
+    await Promise.all([loadDeals(), loadOrders()]);
+  }
+
+  async function loadDeals() {
+    const data = await api('/api/admin/deals');
+    deals = data.deals || [];
+    $('statOrders').textContent = (data.stats.orders || 0) + '건';
+    $('statToday').textContent = (data.stats.today_orders || 0) + '건';
+    $('statRevenue').textContent = won(data.stats.revenue);
+    renderDeals();
+  }
+
+  async function loadOrders() {
+    const qs = new URLSearchParams();
+    if (orderFilter) qs.set('status', orderFilter);
+    if (orderQuery) qs.set('q', orderQuery);
+    const data = await api('/api/admin/orders' + (qs.toString() ? '?' + qs : ''));
+    orders = data.orders || [];
+    renderOrders();
+  }
+
+  function dealState(d) {
+    const now = Date.now();
+    const st = new Date(d.start_iso).getTime();
+    const dl = new Date(d.deadline_iso).getTime();
+    if (d.is_paused) return { label: '일시중지', cls: 'pill-end' };
+    if (!isNaN(st) && now < st) return { label: '오픈 예정', cls: 'pill-wait' };
+    if (!isNaN(dl) && now > dl) return { label: '기간 종료', cls: 'pill-end' };
+    if ((d.sold_count || 0) >= d.max_stock) return { label: '품절', cls: 'pill-end' };
+    return { label: '판매중', cls: 'pill-live' };
+  }
+
+  function renderDeals() {
+    const box = $('dealList');
+    if (!deals.length) { box.innerHTML = '<div class="empty">등록된 딜이 없습니다.</div>'; return; }
+    box.innerHTML = deals.map((d) => {
+      const s = dealState(d);
+      const remain = Math.max(0, d.max_stock - (d.sold_count || 0));
+      return `<div class="card">
+        <div class="deal-row">
+          <img class="deal-thumb" src="${API}/api/deal-image?id=${d.id}&v=${d.image_version || 1}" alt="" loading="lazy" />
+          <div class="deal-main">
+            <div class="deal-title">#${d.id} · ${escapeHtml(d.title)}</div>
+            <div class="deal-meta">
+              <span class="pill ${s.cls}">${s.label}</span>
+              ${d.is_paused ? '' : ''} · ${won(d.sale_price)} <span style="text-decoration:line-through;">${d.original_price > d.sale_price ? won(d.original_price) : ''}</span><br/>
+              판매 ${d.sold_count || 0} / ${d.max_stock}개 · 남음 ${remain}개<br/>
+              ${fmtDT(d.start_iso)} ~ ${fmtDT(d.deadline_iso)}<br/>
+              ${d.delivery_mode === 'both' ? '택배+픽업' : (d.delivery_mode === 'pickup' ? '매장 픽업' : '택배 배송')}${d.detail_image_count ? ` · 상세 ${d.detail_image_count}장` : ''}
+            </div>
+            <div class="deal-actions">
+              <button class="btn" data-edit="${d.id}">수정</button>
+              <button class="btn" data-pause="${d.id}" data-value="${d.is_paused ? 0 : 1}">${d.is_paused ? '판매 재개' : '일시 중지'}</button>
+              <button class="btn btn-danger" data-del="${d.id}">삭제</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderOrders() {
+    const chips = ['', ...STATUSES];
+    $('orderFilters').innerHTML = chips.map((s) =>
+      `<button class="chip ${orderFilter === s ? 'active' : ''}" data-filter="${s}">${s || '전체'}</button>`
+    ).join('');
+
+    const box = $('orderList');
+    if (!orders.length) { box.innerHTML = '<div class="empty">조건에 맞는 주문이 없습니다.</div>'; return; }
+    box.innerHTML = orders.map((o) => `
+      <div class="card">
+        <div class="order-head">
+          <div>
+            <div class="order-no">${escapeHtml(o.order_no)}</div>
+            <div class="order-lines" style="margin-top:2px;">${escapeHtml(o.created_at)}</div>
+          </div>
+          <span class="pill ${STATUS_CLASS[o.status] || 'pill-wait'}">${escapeHtml(o.status)}</span>
+        </div>
+        <div class="order-lines">
+          <div><b>${escapeHtml(o.buyer_name)}</b> · ${escapeHtml(o.buyer_phone)}</div>
+          <div>${escapeHtml(o.deal_title || '')}</div>
+          <div><b>${o.qty}개 · ${won(o.total_price)}</b> (배송비 ${won(o.shipping_fee)}) · ${o.receive_type === 'pickup' ? '매장 픽업' : '택배 배송'}</div>
+          <div>${escapeHtml(o.address || '-')}</div>
+          ${o.depositor_name && o.depositor_name !== o.buyer_name ? `<div>입금자: ${escapeHtml(o.depositor_name)}</div>` : ''}
+          ${o.memo ? `<div>요청: ${escapeHtml(o.memo)}</div>` : ''}
+        </div>
+        <div class="order-actions">
+          ${STATUSES.map((s) => `<button class="btn ${o.status === s ? 'current' : ''}" data-status="${s}" data-no="${escapeHtml(o.order_no)}">${s}</button>`).join('')}
+          <button class="btn" data-waybill="${escapeHtml(o.order_no)}">🏷️ 송장</button>
+          <button class="btn btn-danger" data-odel="${escapeHtml(o.order_no)}">삭제</button>
+        </div>
+      </div>`).join('');
+  }
+
+  /* ── 딜 편집 ────────────────────────────── */
+  function toLocalInput(iso) {
+    if (!iso) return '';
+    const m = String(iso).match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/);
+    return m ? `${m[1]}T${m[2]}` : '';
+  }
+  function fromLocalInput(v) {
+    if (!v) return '';
+    return v.length === 16 ? v + ':00+09:00' : v + '+09:00';
+  }
+  function fmtDT(iso) {
+    const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+    return m ? `${m[2]}/${m[3]} ${m[4]}:${m[5]}` : '-';
+  }
+
+  function openEditor(id) {
+    editing = id || null;
+    const d = id ? deals.find((x) => x.id === id) : null;
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const local = (dt) => `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}T${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+    const start = d ? d.start_iso : new Date(now.getTime() - 60000).toISOString();
+    const end = d ? d.deadline_iso : new Date(now.getTime() + 3 * 86400000).toISOString();
+
+    $('editorTitle').textContent = d ? `딜 수정 · #${d.id}` : '새 딜 등록';
+    $('fTitle').value = d ? d.title : '';
+    $('fSubtitle').value = d ? d.subtitle : '';
+    $('fBadge').value = d ? d.badge : '한정 특가';
+    $('fDeliveryMode').value = d ? d.delivery_mode : 'both';
+    $('fOrig').value = d ? d.original_price : 0;
+    $('fSale').value = d ? d.sale_price : 0;
+    $('fStock').value = d ? d.max_stock : 50;
+    $('fPerOrder').value = d ? d.max_per_order : 5;
+    $('fStart').value = toLocalInput(start) || local(now);
+    $('fDeadline').value = toLocalInput(end) || local(new Date(now.getTime() + 3 * 86400000));
+    $('fShip').value = d ? d.shipping_fee : 0;
+    $('fFreeMin').value = d ? d.free_shipping_min : 0;
+    $('fPickup').value = d ? d.pickup_address : '';
+    $('fPayGuide').value = d ? d.payment_guide : '';
+    $('fDesc').value = d ? d.description : '';
+    $('fPaused').checked = !!(d && d.is_paused);
+    $('editorMsg').textContent = '';
+    $('imgPreview').src = d ? `${API}/api/deal-image?id=${d.id}&v=${d.image_version || 1}` : '';
+    renderDetailDraft(d);
+    $('editor').style.display = 'block';
+    $('editor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  let detailCount = 0;
+  function renderDetailDraft(d) {
+    detailCount = d ? (d.detail_image_count || 0) : 0;
+    const box = $('detailThumbs');
+    if (!d || !detailCount) { box.innerHTML = '<span class="hint">등록된 상세 이미지가 없습니다.</span>'; return; }
+    box.innerHTML = Array.from({ length: detailCount }, (_, i) =>
+      `<div class="detail-thumb"><img src="${API}/api/detail-image/${i}?id=${d.id}&v=${d.image_version || 1}" alt="" /><button type="button" data-rm="${i}" data-deal="${d.id}">✕</button></div>`
+    ).join('');
+  }
+
+  function closeEditor() {
+    $('editor').style.display = 'none';
+    editing = null;
+  }
+
+  function readForm() {
+    return {
+      id: editing || undefined,
+      title: $('fTitle').value.trim(),
+      subtitle: $('fSubtitle').value.trim(),
+      badge: $('fBadge').value.trim(),
+      delivery_mode: $('fDeliveryMode').value,
+      original_price: Number($('fOrig').value || 0),
+      sale_price: Number($('fSale').value || 0),
+      max_stock: Number($('fStock').value || 1),
+      max_per_order: Number($('fPerOrder').value || 1),
+      start_iso: fromLocalInput($('fStart').value),
+      deadline_iso: fromLocalInput($('fDeadline').value),
+      shipping_fee: Number($('fShip').value || 0),
+      free_shipping_min: Number($('fFreeMin').value || 0),
+      pickup_address: $('fPickup').value.trim(),
+      payment_guide: $('fPayGuide').value.trim(),
+      description: $('fDesc').value.trim(),
+      is_paused: $('fPaused').checked ? 1 : 0,
+    };
+  }
+
+  async function saveDeal() {
+    const body = readForm();
+    if (!body.title) { toast('상품명을 입력해 주세요.'); return; }
+    if (!body.sale_price) { toast('판매가를 입력해 주세요.'); return; }
+    $('btnSaveDeal').disabled = true;
+    try {
+      const data = await api('/api/admin/deals', { method: 'POST', body: JSON.stringify(body) });
+      toast(editing ? '딜을 수정했습니다.' : '딜을 등록했습니다.');
+      closeEditor();
+      await loadDeals();
+      return data;
+    } catch (e) {
+      $('editorMsg').textContent = e.message;
+      toast(e.message);
+    } finally {
+      $('btnSaveDeal').disabled = false;
+    }
+  }
+
+  async function compressToDataUrl(file, maxDim, quality) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => reject(new Error('이미지를 읽지 못했습니다.'));
+        img.src = e.target.result;
+      };
+      reader.onerror = () => reject(new Error('파일을 읽지 못했습니다.'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function uploadMainImage(file) {
+    if (!editing) {
+      // 신규 딜은 먼저 저장한 뒤 이미지를 올린다
+      const saved = await saveDeal();
+      if (!saved || !saved.deal) return;
+      editing = saved.deal.id;
+      await loadDeals();
+      openEditor(editing);
+    }
+    toast('이미지를 업로드하는 중...');
+    const dataUrl = await compressToDataUrl(file, 1000, 0.82);
+    if (dataUrl.length > 900000) { toast('이미지가 너무 큽니다. 다른 사진을 선택해 주세요.'); return; }
+    await api(`/api/admin/deals/${editing}/image`, { method: 'POST', body: JSON.stringify({ image_b64: dataUrl }) });
+    await loadDeals();
+    const d = deals.find((x) => x.id === editing);
+    $('imgPreview').src = `${API}/api/deal-image?id=${editing}&v=${(d && d.image_version) || Date.now()}`;
+    toast('대표 이미지를 저장했습니다.');
+  }
+
+  async function uploadDetailImages(files) {
+    if (!editing) {
+      const saved = await saveDeal();
+      if (!saved || !saved.deal) return;
+      editing = saved.deal.id;
+      await loadDeals();
+      openEditor(editing);
+    }
+    for (const f of Array.from(files)) {
+      if (detailCount >= 10) { toast('상세 이미지는 최대 10장입니다.'); break; }
+      const dataUrl = await compressToDataUrl(f, 900, 0.8);
+      if (dataUrl.length > 900000) { toast('이미지가 너무 큽니다.'); continue; }
+      await api(`/api/admin/deals/${editing}/detail-image`, { method: 'POST', body: JSON.stringify({ image_b64: dataUrl }) });
+      detailCount += 1;
+    }
+    await loadDeals();
+    const d = deals.find((x) => x.id === editing);
+    renderDetailDraft(d);
+    toast('상세 이미지를 저장했습니다.');
+  }
+
+  /* ── 송장 ──────────────────────────────── */
+  function waybill(orderNo) {
+    const o = orders.find((x) => x.order_no === orderNo);
+    if (!o) return;
+    $('printArea').innerHTML = `
+      <div style="border:2px solid #111; border-radius:10px; padding:16px; max-width:520px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #111; padding-bottom:8px; margin-bottom:10px;">
+          <strong style="font-size:17px;">HotFeed 배송표</strong>
+          <span style="font-family:ui-monospace,monospace; font-size:14px;">${escapeHtml(o.order_no)}</span>
+        </div>
+        <table style="width:100%; border-collapse:collapse; font-size:13px;">
+          <tr><td style="padding:4px 0; width:84px; color:#555;">받는 사람</td><td><strong>${escapeHtml(o.buyer_name)}</strong></td></tr>
+          <tr><td style="padding:4px 0; color:#555;">연락처</td><td>${escapeHtml(o.buyer_phone)}</td></tr>
+          <tr><td style="padding:4px 0; color:#555;">주소</td><td>${escapeHtml(o.address || (o.receive_type === 'pickup' ? '매장 픽업' : '-'))}</td></tr>
+          <tr><td style="padding:4px 0; color:#555;">상품</td><td>${escapeHtml(o.deal_title || '')} × ${o.qty}</td></tr>
+          <tr><td style="padding:4px 0; color:#555;">요청사항</td><td>${escapeHtml(o.memo || '-')}</td></tr>
+          <tr><td style="padding:4px 0; color:#555;">주문일시</td><td>${escapeHtml(o.created_at)}</td></tr>
+          <tr><td style="padding:4px 0; color:#555;">결제금액</td><td><strong>${won(o.total_price)}</strong> (${escapeHtml(o.status)})</td></tr>
+        </table>
+        <div style="margin-top:12px; font-size:11px; color:#666;">보내는 곳 · 돈 프리미어 · 서울 강남구 일원로9길 22 2층</div>
+      </div>`;
+    window.print();
+  }
+
+  /* ── 이벤트 ────────────────────────────── */
+  $('btnLogin').addEventListener('click', login);
+  $('loginPw').addEventListener('keydown', (e) => { if (e.key === 'Enter') login(); });
+  $('btnLogout').addEventListener('click', logout);
+  $('btnNewDeal').addEventListener('click', () => openEditor(null));
+  $('btnCloseEditor').addEventListener('click', closeEditor);
+  $('btnCancelDeal').addEventListener('click', closeEditor);
+  $('btnSaveDeal').addEventListener('click', saveDeal);
+  $('btnResetImg').addEventListener('click', async () => {
+    if (!editing) return;
+    await api(`/api/admin/deals/${editing}/image`, { method: 'POST', body: JSON.stringify({ reset_image: true }) });
+    await loadDeals();
+    $('imgPreview').src = `${API}/api/deal-image?id=${editing}&v=${Date.now()}`;
+    toast('대표 이미지를 기본값으로 되돌렸습니다.');
+  });
+  $('fileMain').addEventListener('change', async (e) => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try { await uploadMainImage(f); } catch (err) { toast(err.message); }
+  });
+  $('fileDetail').addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (!files.length) return;
+    try { await uploadDetailImages(files); } catch (err) { toast(err.message); }
+  });
+
+  document.addEventListener('click', async (e) => {
+    const t = e.target.closest('button');
+    if (!t) return;
+
+    if (t.dataset.edit) { openEditor(Number(t.dataset.edit)); return; }
+    if (t.dataset.pause) {
+      const id = Number(t.dataset.pause);
+      try {
+        await api(`/api/admin/deals/${id}/pause`, { method: 'POST', body: JSON.stringify({ paused: Number(t.dataset.value) }) });
+        await loadDeals();
+        toast(Number(t.dataset.value) ? '판매를 일시 중지했습니다.' : '판매를 재개했습니다.');
+      } catch (err) { toast(err.message); }
+      return;
+    }
+    if (t.dataset.del) {
+      const id = Number(t.dataset.del);
+      if (!confirm('이 딜을 삭제할까요? 주문 기록은 남습니다.')) return;
+      try {
+        await api(`/api/admin/deals/${id}/delete`, { method: 'POST' });
+        await loadDeals();
+        toast('삭제했습니다.');
+      } catch (err) { toast(err.message); }
+      return;
+    }
+    if (t.dataset.rm) {
+      const idx = Number(t.dataset.rm);
+      const id = Number(t.dataset.deal);
+      try {
+        await api(`/api/admin/deals/${id}/detail-image`, { method: 'POST', body: JSON.stringify({ action: 'remove', index: idx }) });
+        await loadDeals();
+        renderDetailDraft(deals.find((x) => x.id === id));
+        toast('상세 이미지를 삭제했습니다.');
+      } catch (err) { toast(err.message); }
+      return;
+    }
+    if (t.dataset.filter !== undefined) {
+      orderFilter = t.dataset.filter;
+      await loadOrders();
+      return;
+    }
+    if (t.dataset.status && t.dataset.no) {
+      try {
+        await api(`/api/admin/orders/${encodeURIComponent(t.dataset.no)}/status`, {
+          method: 'POST', body: JSON.stringify({ status: t.dataset.status }),
+        });
+        await Promise.all([loadOrders(), loadDeals()]);
+        toast(`${t.dataset.no} → ${t.dataset.status}`);
+      } catch (err) { toast(err.message); }
+      return;
+    }
+    if (t.dataset.waybill) { waybill(t.dataset.waybill); return; }
+    if (t.dataset.odel) {
+      if (!confirm('이 주문을 삭제할까요? 재고가 복구됩니다.')) return;
+      try {
+        await api(`/api/admin/orders/${encodeURIComponent(t.dataset.odel)}/delete`, { method: 'POST' });
+        await Promise.all([loadOrders(), loadDeals()]);
+        toast('주문을 삭제했습니다.');
+      } catch (err) { toast(err.message); }
+      return;
+    }
+    if (t.dataset.tab) {
+      document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('active', x === t));
+      document.querySelectorAll('.panel').forEach((p) => p.classList.toggle('active', p.id === 'panel' + t.dataset.tab.charAt(0).toUpperCase() + t.dataset.tab.slice(1)));
+      if (t.dataset.tab === 'orders') await loadOrders();
+      return;
+    }
+  });
+
+  $('btnRefresh').addEventListener('click', () => { refreshAll().then(() => toast('새로고침 완료')).catch((e) => toast(e.message)); });
+  $('btnCsv').addEventListener('click', () => {
+    const url = API + '/api/admin/orders.csv';
+    fetch(url, { headers: { 'X-Admin-Key': key } })
+      .then((r) => r.blob())
+      .then((b) => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(b);
+        a.download = 'hotfeed-orders.csv';
+        a.click();
+        URL.revokeObjectURL(a.href);
+      })
+      .catch(() => toast('CSV를 내려받지 못했습니다.'));
+  });
+  $('orderSearch').addEventListener('input', (e) => {
+    orderQuery = e.target.value.trim();
+    clearTimeout(window.__sq);
+    window.__sq = setTimeout(() => loadOrders().catch(() => {}), 350);
+  });
+
+  function escapeHtml(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  /* ── 시작 ──────────────────────────────── */
+  (async function boot() {
+    if (!key) return;
+    showApp();
+    try {
+      await refreshAll();
+    } catch (_) {
+      logout();
+    }
+  })();
+</script>
+</body>
+</html>

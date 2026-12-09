@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>HotFeed · 오늘의 한정 특가</title>
+  <meta name="description" content="HotFeed는 돈 프리미어의 한정 수량 특가를 실시간 재고와 함께 안내하고, 주문부터 주문조회까지 한 화면에서 처리하는 공개 스토어입니다." />
+  <meta name="theme-color" content="#0f2b28" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="HotFeed · 오늘의 한정 특가" />
+  <meta property="og:description" content="수제 돈까스 밀키트 등 한정 수량 특가를 실시간 재고와 함께 확인하고 바로 주문하세요." />
+  <meta property="og:url" content="https://hotfeed.sajangtip.com/" />
+  <meta property="og:site_name" content="HotFeed" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f2b28'/%3E%3Cpath d='M20 42c0-7 5.4-12 12-12s12 5 12 12' stroke='%234fd1b0' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M23 42h18' stroke='%234fd1b0' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="canonical" href="https://hotfeed.sajangtip.com/" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-soft: #f7f9f8;
+      --surface: #ffffff;
+      --surface-2: #f4f6f5;
+      --surface-3: #e9efec;
+      --text: #1f2937;
+      --text-strong: #131b17;
+      --muted: #6b7280;
+      --line: #e5ebe8;
+      --line-strong: #d6e1db;
+      --accent: #20b486;
+      --accent-strong: #16a37f;
+      --accent-ink: #0f7c60;
+      --accent-soft: #e6f7f1;
+      --accent-tint: #d4f1e4;
+      --ink: #222629;
+      --ink-fg: #ffffff;
+      --urgent: #ef8354;
+      --amber: #b45309;
+      --amber-soft: #fdf3e2;
+      --radius-lg: 22px;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow-sm: 0 1px 2px rgba(15, 38, 30, 0.05);
+      --shadow-md: 0 16px 36px -20px rgba(15, 38, 30, 0.30);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #101512;
+        --bg-soft: #151b18;
+        --surface: #1a211d;
+        --surface-2: #222a26;
+        --surface-3: #2b342f;
+        --text: #e7eeea;
+        --text-strong: #f6faf8;
+        --muted: #97a39e;
+        --line: #28312c;
+        --line-strong: #36433c;
+        --accent: #35d0a0;
+        --accent-strong: #6ee0b9;
+        --accent-ink: #7fe6c4;
+        --accent-soft: rgba(53, 208, 160, 0.12);
+        --accent-tint: rgba(53, 208, 160, 0.20);
+        --ink: #eef4f1;
+        --ink-fg: #101512;
+        --urgent: #f0a07c;
+        --amber: #f0bd72;
+        --amber-soft: rgba(240, 189, 114, 0.13);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30);
+        --shadow-md: 0 18px 40px -22px rgba(0, 0, 0, 0.75);
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      letter-spacing: -0.011em;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: var(--accent-tint); color: var(--text-strong); }
+    button { font-family: inherit; }
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 16px calc(118px + env(safe-area-inset-bottom));
+    }
+    .hidden { display: none !important; }
+
+    /* ── Top bar ─────────────────────────────── */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 13px 16px;
+      margin: 0 -16px 20px;
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-mark {
+      width: 20px; height: 20px; border-radius: 7px; flex-shrink: 0;
+      background: linear-gradient(140deg, #3ad2a2, #16a37f);
+      box-shadow: inset 0 0 0 3.5px rgba(255, 255, 255, 0.92);
+    }
+    .brand-tag {
+      font-size: 17px; font-weight: 800; letter-spacing: -0.035em; color: var(--text-strong);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap;
+    }
+    .pill-live { background: var(--accent-soft); color: var(--accent-ink); }
+    .pill-live::before {
+      content: ''; width: 5px; height: 5px; border-radius: 50%;
+      background: currentColor; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+    }
+    .pill-end { background: var(--surface-2); color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .btn-ghost {
+      border: 1px solid var(--line); background: var(--surface); color: var(--text);
+      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      letter-spacing: -0.01em; cursor: pointer; transition: background 0.15s, border-color 0.15s;
+    }
+    .btn-ghost:hover { background: var(--surface-2); }
+    .btn-ghost.active { background: var(--ink); color: var(--ink-fg); border-color: var(--ink); }
+
+    /* ── Layout ──────────────────────────────── */
+    .grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    .col-main { min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+    @media (min-width: 900px) {
+      .grid { grid-template-columns: 1.06fr 0.94fr; gap: 28px; align-items: start; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .pad { padding: 20px 18px; }
+
+    /* ── Hero ────────────────────────────────── */
+    .hero-card {
+      border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, var(--surface-2), var(--surface-3));
+      box-shadow: var(--shadow-sm);
+    }
+    .hero-box { position: relative; aspect-ratio: 1 / 1; overflow: hidden; }
+    .hero-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-badge {
+      position: absolute; top: 14px; left: 14px;
+      padding: 7px 13px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      color: var(--accent-ink);
+      font-size: 11.5px; font-weight: 800; letter-spacing: -0.01em;
+      box-shadow: 0 2px 12px rgba(15, 38, 30, 0.12);
+    }
+    .soldout-veil {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(255, 255, 255, 0.86);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+      color: var(--text-strong);
+      font-size: 14px; font-weight: 800; letter-spacing: 0.16em;
+    }
+    @media (prefers-color-scheme: dark) {
+      .hero-badge { background: rgba(24, 32, 28, 0.86); color: var(--accent-ink); }
+      .soldout-veil { background: rgba(16, 21, 18, 0.84); }
+    }
+
+    /* ── Deal info ───────────────────────────── */
+    .info-card { padding: 2px 0 0; }
+    .title {
+      margin: 0 0 8px;
+      font-size: 23px; font-weight: 800; line-height: 1.34; letter-spacing: -0.035em;
+      color: var(--text-strong);
+    }
+    .subtitle { margin: 0 0 18px; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+
+    .price-row { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-bottom: 18px; }
+    .discount-rate {
+      display: inline-flex; align-items: center;
+      background: var(--accent-soft); color: var(--accent-ink);
+      padding: 4px 9px; border-radius: 9px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px; font-weight: 700; letter-spacing: 0;
+    }
+    .discount-rate:empty { display: none; }
+    .sale-price {
+      font-size: 29px; font-weight: 800; letter-spacing: -0.045em; color: var(--text-strong);
+      font-variant-numeric: tabular-nums;
+    }
+    .orig-price { font-size: 13.5px; color: var(--muted); text-decoration: line-through; }
+    .orig-price:empty { display: none; }
+
+    /* Countdown */
+    .timer-bar {
+      margin-bottom: 10px;
+      padding: 15px 16px 14px;
+      border-radius: var(--radius);
+      border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--line));
+      background: linear-gradient(145deg,
+        color-mix(in srgb, var(--accent) 11%, var(--surface)),
+        color-mix(in srgb, var(--accent) 4%, var(--surface)));
+    }
+    .timer-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 11px; }
+    .timer-label { font-size: 12px; font-weight: 700; letter-spacing: -0.015em; color: var(--accent-ink); }
+    .timer-digits {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 19px; font-weight: 700; letter-spacing: 0.01em;
+      color: var(--text-strong); font-variant-numeric: tabular-nums;
+    }
+    .timer-track { height: 4px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 18%, transparent); overflow: hidden; }
+    .timer-fill {
+      height: 100%; border-radius: 999px; width: 100%;
+      background: linear-gradient(90deg, #46d6ab, #16a37f);
+      transition: width 0.8s ease;
+    }
+    .timer-bar.urgent {
+      border-color: color-mix(in srgb, var(--urgent) 34%, var(--line));
+      background: linear-gradient(145deg,
+        color-mix(in srgb, var(--urgent) 12%, var(--surface)),
+        color-mix(in srgb, var(--urgent) 4%, var(--surface)));
+    }
+    .timer-bar.urgent .timer-label { color: color-mix(in srgb, var(--urgent) 82%, var(--text)); }
+    .timer-bar.urgent .timer-fill { background: linear-gradient(90deg, #f7ab8e, var(--urgent)); }
+    .timer-bar.urgent .timer-track { background: color-mix(in srgb, var(--urgent) 18%, transparent); }
+
+    /* Stock */
+    .stock-box {
+      background: var(--surface-2);
+      border-radius: var(--radius);
+      padding: 14px 16px 15px;
+      margin-bottom: 20px;
+    }
+    .stock-top {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px;
+      font-size: 13px; font-weight: 700; color: var(--text);
+    }
+    .stock-top span:last-child { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .progress-track { height: 5px; border-radius: 999px; background: var(--accent-tint); overflow: hidden; }
+    .progress-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #46d6ab, #16a37f);
+      transition: width 0.45s ease;
+    }
+
+    /* Spec list */
+    .spec-list {
+      margin: 0 0 20px; padding: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .spec-list > div {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 14px;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .spec-list > div:last-child { border-bottom: none; }
+    .spec-list dt { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .spec-list dd { margin: 0; font-size: 12px; font-weight: 700; color: var(--text); text-align: right; letter-spacing: -0.01em; }
+
+    /* Description & extras */
+    .desc-box {
+      border-top: 1px solid var(--line);
+      padding-top: 18px;
+      font-size: 14px; line-height: 1.85; color: color-mix(in srgb, var(--text) 92%, var(--muted));
+      white-space: pre-line;
+    }
+    .desc-box:empty { display: none; }
+    .next-deal {
+      display: flex; gap: 10px; align-items: flex-start;
+      margin-top: 18px; padding: 13px 15px;
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+    }
+    .next-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-top: 7px; flex-shrink: 0; }
+    .next-deal strong { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: -0.01em; color: var(--accent-ink); margin-bottom: 3px; }
+    #nextDealText { font-weight: 600; line-height: 1.55; color: var(--text); }
+    .detail-box { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .detail-cap { font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; color: var(--muted); margin-bottom: 12px; }
+    .detail-list { display: flex; flex-direction: column; gap: 8px; }
+    .detail-list img { border-radius: 14px !important; }
+
+    /* ── Order form ──────────────────────────── */
+    .order-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 20px 16px 22px;
+    }
+    @media (min-width: 900px) {
+      .order-card { position: sticky; top: 78px; padding: 22px 20px 24px; }
+    }
+    .sec-title {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      margin: 0 0 16px;
+      font-size: 16px; font-weight: 800; letter-spacing: -0.03em; color: var(--text-strong);
+    }
+    .sec-hint { font-size: 11.5px; font-weight: 600; color: var(--muted); letter-spacing: -0.01em; }
+
+    .qty-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 8px 9px 8px 15px;
+      margin-bottom: 12px;
+    }
+    .qty-label { font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .qty-ctrl { display: flex; align-items: center; gap: 1px; background: var(--surface-2); border-radius: 10px; padding: 2px; }
+    .qty-btn {
+      width: 33px; height: 31px; border: none; border-radius: 8px;
+      background: transparent; color: var(--text);
+      font-size: 17px; font-weight: 600; line-height: 1; cursor: pointer;
+      display: grid; place-items: center;
+      transition: background 0.15s, color 0.15s;
+    }
+    .qty-btn:active { background: var(--accent-soft); color: var(--accent-ink); }
+    .qty-val { min-width: 30px; text-align: center; font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 14px; }
+    #receiveSeg { background: var(--surface-2); border-radius: var(--radius-sm); padding: 4px; gap: 4px; }
+    .seg-btn {
+      padding: 10px 8px; border-radius: 9px;
+      border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+      font-size: 12.5px; font-weight: 700; letter-spacing: -0.02em;
+      text-align: center; cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    #receiveSeg .seg-btn { border-color: transparent; }
+    .seg-btn.active {
+      background: var(--accent-soft);
+      border-color: color-mix(in srgb, var(--accent) 34%, var(--line));
+      color: var(--accent-ink);
+    }
+
+    .field { margin-bottom: 11px; }
+    .field label {
+      display: block; margin: 0 0 6px 2px;
+      font-size: 11.5px; font-weight: 700; letter-spacing: -0.01em; color: var(--muted);
+    }
+    .field input, .field textarea, .field select {
+      width: 100%; padding: 12px 13px;
+      border: 1px solid var(--line); border-radius: var(--radius-sm);
+      background: var(--surface); color: var(--text);
+      font-family: inherit; font-size: 14px; letter-spacing: -0.01em;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .field input::placeholder, .field textarea::placeholder { color: color-mix(in srgb, var(--muted) 62%, transparent); }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
+    }
+    .field textarea { resize: vertical; min-height: 74px; line-height: 1.6; }
+    .field input[readonly] { background: var(--surface-2); color: var(--muted); }
+
+    .summary-box { margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line-strong); }
+    .sum-line { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 7px; font-size: 13px; color: var(--muted); }
+    .sum-total {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      margin-top: 10px;
+      font-size: 14px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-strong);
+    }
+    #sumTotal { font-size: 20px; font-weight: 800; letter-spacing: -0.04em; }
+
+    .guide-note {
+      margin-top: 12px; padding: 12px 14px;
+      background: var(--accent-soft);
+      border-radius: var(--radius-sm);
+      font-size: 11.5px; line-height: 1.65; letter-spacing: -0.01em;
+      color: color-mix(in srgb, var(--accent-ink) 88%, var(--text));
+      white-space: pre-line;
+    }
+    .guide-note:empty { display: none; }
+
+    .btn-primary {
+      width: 100%; margin-top: 16px; padding: 15px 18px;
+      border: none; border-radius: 14px;
+      background: var(--ink); color: var(--ink-fg);
+      font-size: 15px; font-weight: 800; letter-spacing: -0.02em;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.988); }
+    .btn-primary:disabled { background: var(--surface-3); color: var(--muted); opacity: 1; cursor: not-allowed; transform: none; }
+
+    /* ── Sticky mobile CTA ───────────────────── */
+    .bottom-cta {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 11px 16px calc(11px + env(safe-area-inset-bottom));
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -8px 26px -18px rgba(15, 38, 30, 0.35);
+    }
+    .cta-info { min-width: 0; }
+    .cta-sub { font-size: 11px; font-weight: 600; color: var(--muted); margin-bottom: 1px; }
+    .cta-price { font-size: 17px; font-weight: 800; letter-spacing: -0.03em; color: var(--text-strong); }
+    .cta-btn { width: auto !important; margin: 0 !important; padding: 12px 26px !important; border-radius: 999px !important; font-size: 14.5px; }
+    @media (min-width: 900px) { .bottom-cta { display: none; } }
+
+    /* ── Modals / sheets ─────────────────────── */
+    .backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      display: none; align-items: flex-end; justify-content: center;
+      padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+      background: rgba(11, 24, 19, 0.46);
+      -webkit-backdrop-filter: blur(3px);
+      backdrop-filter: blur(3px);
+    }
+    .backdrop.open { display: flex; }
+    @media (min-width: 640px) { .backdrop { align-items: center; } }
+    .modal {
+      width: 100%; max-width: 470px; max-height: 86vh; overflow-y: auto;
+      padding: 22px 20px 20px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow-md);
+    }
+    .modal h3 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.03em; color: var(--text-strong); }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .modal-note { margin: 8px 0 16px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+
+    /* ── Admin ───────────────────────────────── */
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .stat-card {
+      padding: 14px 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      text-align: center;
+    }
+    .stat-val { font-size: 17px; font-weight: 800; letter-spacing: -0.03em; color: var(--text-strong); }
+    .stat-lbl { margin-top: 3px; font-size: 11px; font-weight: 600; color: var(--muted); }
+
+    .order-item {
+      margin-bottom: 10px; padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+    }
+    .order-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+    .order-head strong { font-size: 14px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-strong); }
+    .status-badge { padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
+    .st-wait { background: var(--amber-soft); color: var(--amber); }
+    .st-paid { background: var(--accent-soft); color: var(--accent-ink); }
+    .st-done { background: var(--surface-2); color: var(--text); }
+    .st-cancel { background: color-mix(in srgb, var(--urgent) 14%, var(--surface)); color: color-mix(in srgb, var(--urgent) 78%, var(--text)); }
+
+    .mini-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .mini-btn {
+      padding: 6px 10px;
+      border: 1px solid var(--line); border-radius: 9px;
+      background: var(--surface-2); color: var(--text);
+      font-size: 11.5px; font-weight: 700; letter-spacing: -0.01em; cursor: pointer;
+    }
+    .mini-btn:active { background: var(--surface-3); }
+
+    /* ── Toast ───────────────────────────────── */
+    .toast {
+      position: fixed; top: 66px; left: 50%; transform: translateX(-50%) translateY(-6px);
+      z-index: 90; display: none;
+      padding: 10px 18px; border-radius: 999px;
+      background: var(--ink); color: var(--ink-fg);
+      font-size: 12.5px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap;
+      box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.45);
+      opacity: 0; transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .toast.show { display: block; opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ── HotFeed 안내 비서 ───────────────────── */
+    .hf-fab {
+      position: fixed; right: 16px; z-index: 45;
+      bottom: calc(84px + env(safe-area-inset-bottom));
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 11px 16px 11px 13px;
+      border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+      border-radius: 999px;
+      background: var(--ink); color: var(--ink-fg);
+      font-family: inherit; font-size: 13px; font-weight: 800; letter-spacing: -0.02em;
+      box-shadow: 0 16px 34px -14px rgba(10, 30, 22, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.16s ease;
+    }
+    .hf-fab:active { transform: scale(0.965); }
+    .hf-fab-ico { display: grid; place-items: center; width: 17px; height: 17px; color: var(--accent); }
+    .hf-fab-ico svg { display: block; }
+    @media (prefers-color-scheme: dark) {
+      .hf-fab { background: var(--accent); color: #08130f; border-color: transparent; }
+      .hf-fab-ico { color: #08130f; }
+    }
+    @media (min-width: 900px) { .hf-fab { right: 26px; bottom: 26px; } }
+
+    .hf-chat {
+      position: fixed; z-index: 55;
+      right: 12px; left: 12px; margin-left: auto;
+      bottom: calc(84px + env(safe-area-inset-bottom));
+      max-width: 384px;
+      height: min(560px, 64vh);
+      display: flex; flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 22px;
+      box-shadow: 0 30px 64px -30px rgba(10, 30, 22, 0.5), 0 2px 8px rgba(10, 30, 22, 0.06);
+      overflow: hidden;
+      transform-origin: bottom right;
+      animation: hfPop 0.2s cubic-bezier(0.2, 0.8, 0.3, 1);
+    }
+    .hf-chat.hidden { display: none !important; }
+    @media (min-width: 900px) { .hf-chat { right: 26px; bottom: 94px; } }
+    @keyframes hfPop { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
+
+    .hf-head {
+      flex-shrink: 0; display: flex; align-items: center; gap: 10px;
+      padding: 13px 13px 12px;
+      background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 14%, var(--surface)), var(--surface) 72%);
+      border-bottom: 1px solid var(--line);
+    }
+    .hf-head-mark {
+      width: 30px; height: 30px; border-radius: 10px; flex-shrink: 0;
+      display: grid; place-items: center;
+      background: linear-gradient(140deg, #3ad2a2, #16a37f);
+      color: #ffffff; font-size: 14px; font-weight: 800;
+      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.6);
+    }
+    .hf-head-txt { flex: 1; min-width: 0; }
+    .hf-head-title { font-size: 14px; font-weight: 800; letter-spacing: -0.03em; color: var(--text-strong); }
+    .hf-head-sub {
+      display: flex; align-items: center; gap: 5px; margin-top: 1px;
+      font-size: 11px; font-weight: 600; letter-spacing: -0.01em; color: var(--muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hf-head-sub::before {
+      content: ''; width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0;
+      background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+    .hf-close {
+      flex-shrink: 0; width: 30px; height: 30px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+      font-family: inherit; font-size: 13px; line-height: 1; cursor: pointer;
+      display: grid; place-items: center;
+    }
+    .hf-close:active { background: var(--surface-2); }
+
+    .hf-msgs {
+      flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+      display: flex; flex-direction: column; gap: 9px;
+      padding: 14px 13px 8px;
+      background: var(--bg-soft);
+    }
+    .hf-msg { display: flex; }
+    .hf-msg.bot { justify-content: flex-start; }
+    .hf-msg.user { justify-content: flex-end; }
+    .hf-bubble {
+      max-width: 88%; padding: 10px 13px;
+      border-radius: 4px 15px 15px 15px;
+      background: var(--surface); border: 1px solid var(--line);
+      color: var(--text); font-size: 13px; line-height: 1.62; letter-spacing: -0.012em;
+      white-space: pre-line; word-break: break-word;
+      box-shadow: var(--shadow-sm);
+    }
+    .hf-msg.user .hf-bubble {
+      border-radius: 15px 15px 4px 15px;
+      background: var(--ink); color: var(--ink-fg); border-color: transparent;
+    }
+    .hf-typing .hf-bubble { display: inline-flex; align-items: center; gap: 4px; padding: 13px 15px; }
+    .hf-typing span {
+      width: 5px; height: 5px; border-radius: 50%; background: var(--muted); opacity: 0.35;
+      animation: hfDot 1s infinite ease-in-out;
+    }
+    .hf-typing span:nth-child(2) { animation-delay: 0.15s; }
+    .hf-typing span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes hfDot {
+      0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+      30% { opacity: 1; transform: translateY(-2px); }
+    }
+
+    .hf-chips {
+      flex-shrink: 0; display: flex; gap: 6px;
+      padding: 10px 12px 2px;
+      overflow-x: auto; scrollbar-width: none;
+      background: var(--surface);
+    }
+    .hf-chips::-webkit-scrollbar { display: none; }
+    .hf-chip {
+      flex-shrink: 0; padding: 7px 11px; border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+      background: var(--accent-soft); color: var(--accent-ink);
+      font-family: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -0.015em;
+      white-space: nowrap; cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .hf-chip:active { transform: scale(0.97); background: var(--accent-tint); }
+    .hf-chips.hf-pulse .hf-chip { animation: hfChipPulse 0.44s ease 2; }
+    @keyframes hfChipPulse { 0%, 100% { transform: none; } 50% { transform: translateY(-2px) scale(1.035); } }
+
+    .hf-form {
+      flex-shrink: 0; display: flex; align-items: center; gap: 7px;
+      padding: 9px 12px 12px;
+      background: var(--surface); border-top: 1px solid var(--line);
+    }
+    .hf-input {
+      flex: 1; min-width: 0; padding: 11px 14px;
+      border: 1px solid var(--line); border-radius: 999px;
+      background: var(--surface-2); color: var(--text);
+      font-family: inherit; font-size: 13px; letter-spacing: -0.01em;
+    }
+    .hf-input::placeholder { color: color-mix(in srgb, var(--muted) 72%, transparent); }
+    .hf-input:focus {
+      outline: none; border-color: var(--accent); background: var(--surface);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
+    }
+    .hf-send {
+      flex-shrink: 0; width: 38px; height: 38px; border: none; border-radius: 999px;
+      background: var(--accent); color: #062019;
+      display: grid; place-items: center; cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+    .hf-send:active { transform: scale(0.95); }
+
+    .hf-order {
+      margin-top: 8px; padding: 10px 11px;
+      border: 1px solid var(--line); border-radius: 12px;
+      background: var(--surface-2);
+    }
+    .hf-order:first-child { margin-top: 0; }
+    .hf-order + .hf-order { margin-top: 6px; }
+    .hf-order-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+    .hf-order-top strong { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0; color: var(--text-strong); }
+    .hf-order-name { margin-bottom: 3px; font-size: 12.5px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-strong); }
+    .hf-order-line { font-size: 11.5px; line-height: 1.55; color: var(--text); }
+    .hf-order-line.muted { color: var(--muted); }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #waybillPrintArea, #waybillPrintArea * { visibility: visible !important; }
+      #waybillPrintArea {
+        position: fixed !important; left: 0; top: 0; width: 100%;
+        background: #fff !important; color: #000 !important;
+        border: 2px solid #000 !important; padding: 18px !important;
+      }
+    }
+</style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-tag">HotFeed</span>
+        <span class="pill pill-live" id="statusPill">판매중</span>
+      </div>
+      <div class="top-actions">
+        <button class="btn-ghost" id="btnMyOrders">내 주문 조회</button>
+      </div>
+    </header>
+
+    <!-- BUYER VIEW -->
+    <main id="buyerView">
+      <div class="grid">
+        <div class="col-main">
+          <section class="card hero-card">
+            <div class="hero-box">
+              <img id="dealImage" src="https://hotfeed.shootjh.workers.dev/api/deal-image?id=1" alt="상품 이미지" />
+              <span class="hero-badge" id="dealBadge">72시간 한정 특가</span>
+              <div class="soldout-veil hidden" id="endedVeil">판매 종료</div>
+            </div>
+          </section>
+
+          <section class="info-card">
+            <h1 class="title" id="dealTitle">상품명</h1>
+            <p class="subtitle" id="dealSubtitle"></p>
+
+            <div class="price-row">
+              <span class="discount-rate" id="discountRate">0%</span>
+              <span class="sale-price" id="salePrice">0원</span>
+              <span class="orig-price" id="origPrice">0원</span>
+            </div>
+
+            <div class="timer-bar" id="timerBar">
+              <div class="timer-top">
+                <span class="timer-label" id="timerLabel">마감까지 남은 시간</span>
+                <span class="timer-digits" id="timerDigits">00일 00:00:00</span>
+              </div>
+              <div class="timer-track">
+                <div class="timer-fill" id="timerFill" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <div class="stock-box">
+              <div class="stock-top">
+                <span id="stockRemainText">남은 수량 0개</span>
+                <span id="stockSoldText">0개 판매됨</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="stockBar" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <dl class="spec-list">
+              <div><dt>수령 방식</dt><dd id="specReceive">-</dd></div>
+              <div><dt>배송비</dt><dd id="specShip">-</dd></div>
+              <div><dt>판매 기간</dt><dd id="specPeriod">-</dd></div>
+            </dl>
+
+            <div class="desc-box" id="dealDesc"></div>
+
+            <div id="nextDealBanner" class="hidden next-deal">
+              <span class="next-dot" aria-hidden="true"></span>
+              <div>
+                <strong>다음 오픈 예정 상품</strong>
+                <div id="nextDealText"></div>
+              </div>
+            </div>
+
+            <div id="detailImagesBox" class="hidden detail-box">
+              <div class="detail-cap">상품 상세</div>
+              <div id="detailImagesList" class="detail-list"></div>
+            </div>
+          </section>
+        </div>
+
+        <section class="order-card" id="orderFormCard">
+          <h2 class="sec-title">
+            <span>주문하기</span>
+            <span class="sec-hint" id="limitHint">1회 최대 5개</span>
+          </h2>
+
+          <div class="qty-bar">
+            <span class="qty-label">주문 수량</span>
+            <div class="qty-ctrl">
+              <button class="qty-btn" type="button" id="qtyMinus">-</button>
+              <span class="qty-val" id="qtyVal">1</span>
+              <button class="qty-btn" type="button" id="qtyPlus">+</button>
+            </div>
+          </div>
+
+          <div class="seg" id="receiveSeg">
+            <button type="button" class="seg-btn active" data-mode="delivery">택배 배송</button>
+            <button type="button" class="seg-btn" data-mode="pickup">매장 픽업</button>
+          </div>
+
+          <div class="field">
+            <label>주문자 성함 *</label>
+            <input type="text" id="buyerName" placeholder="홍길동" />
+          </div>
+          <div class="field">
+            <label>연락처 *</label>
+            <input type="tel" id="buyerPhone" placeholder="010-1234-5678" />
+          </div>
+          <div class="field" id="addressField">
+            <label>배송 주소 *</label>
+            <input type="text" id="buyerAddress" placeholder="도로명 주소 + 동/호수 입력" />
+          </div>
+          <div class="field hidden" id="pickupInfoField">
+            <label>픽업 장소</label>
+            <input type="text" id="pickupAddressReadonly" readonly />
+          </div>
+          <div class="field">
+            <label>입금자명 (다를 경우 입력)</label>
+            <input type="text" id="depositorName" placeholder="주문자명과 같으면 비워두세요" />
+          </div>
+          <div class="field">
+            <label>요청사항</label>
+            <input type="text" id="buyerMemo" placeholder="문 앞 보관, 픽업 예정 시간 등" />
+          </div>
+
+          <div class="summary-box">
+            <div class="sum-line"><span>상품 금액</span><span id="sumSubtotal">0원</span></div>
+            <div class="sum-line"><span>배송비</span><span id="sumShipping">0원</span></div>
+            <div class="sum-total"><span>총 결제 금액</span><span id="sumTotal" style="color:var(--accent-ink);">0원</span></div>
+          </div>
+
+          <div class="guide-note" id="paymentGuide"></div>
+
+          <button class="btn-primary" id="btnSubmitOrder">한정 특가 주문하기</button>
+        </section>
+      </div>
+    </main>
+
+
+  </div>
+
+  <!-- HotFeed 안내 비서 -->
+  <button class="hf-fab" id="hfFab" type="button" aria-label="HotFeed 안내 비서 열기">
+    <span class="hf-fab-ico" aria-hidden="true">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M21 11.6a8.4 8.4 0 0 1-8.6 8.4 9 9 0 0 1-3.6-.7L4 21l1.6-4.2A8.3 8.3 0 0 1 4.5 12 8.4 8.4 0 0 1 13 4.1a8.4 8.4 0 0 1 8 7.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
+    </span>
+    <span>안내 비서</span>
+  </button>
+
+  <section class="hf-chat hidden" id="hfChat" role="dialog" aria-label="HotFeed 안내 비서">
+    <div class="hf-head">
+      <span class="hf-head-mark" aria-hidden="true">✦</span>
+      <div class="hf-head-txt">
+        <div class="hf-head-title">HotFeed 안내 비서</div>
+        <div class="hf-head-sub" id="hfHeadSub">실시간 특가 정보 확인 중</div>
+      </div>
+      <button class="hf-close" id="hfClose" type="button" aria-label="안내 비서 닫기">✕</button>
+    </div>
+    <div class="hf-msgs" id="hfMsgs" aria-live="polite"></div>
+    <div class="hf-chips" id="hfChips"></div>
+    <form class="hf-form" id="hfForm" autocomplete="off">
+      <input class="hf-input" id="hfInput" type="text" placeholder="궁금한 점을 입력해 주세요" aria-label="질문 입력" />
+      <button class="hf-send" id="hfSend" type="submit" aria-label="보내기">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      </button>
+    </form>
+  </section>
+
+  <footer style="margin:28px auto 96px; max-width:1120px; padding:0 16px; color:var(--muted); font-size:11.5px; line-height:1.7; text-align:center;">
+    <strong style="color:var(--text); font-size:12.5px;">HotFeed</strong> · 돈 프리미어 한정 특가 스토어<br/>
+    픽업 장소는 상품 안내를 확인해 주세요. 문의는 화면 오른쪽 아래 <strong style="color:var(--accent-ink);">안내 비서</strong>를 이용하시면 됩니다.
+  </footer>
+
+  <!-- Mobile sticky CTA -->
+  <div class="bottom-cta" id="mobileCta">
+    <div class="cta-info">
+      <div class="cta-sub" id="mobCtaSub">남은 수량 0개</div>
+      <div class="cta-price" id="mobCtaPrice">0원</div>
+    </div>
+    <button class="btn-primary cta-btn" id="btnScrollOrder">주문하기</button>
+  </div>
+
+  <!-- Order Receipt Modal -->
+  <div class="backdrop" id="receiptModal">
+    <div class="modal">
+      <h3>주문이 접수되었습니다</h3>
+      <p class="modal-note">아래 주문번호를 꼭 확인해 주세요.</p>
+      <div id="receiptBody" style="background:var(--surface-2); border-radius:14px; padding:15px; font-size:13.5px; line-height:1.75;"></div>
+      <button class="btn-primary" id="btnCloseReceipt">확인</button>
+    </div>
+  </div>
+
+  <!-- My Orders Lookup Modal -->
+  <div class="backdrop" id="lookupModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>내 주문 조회</h3>
+        <button class="btn-ghost" id="btnCloseLookup">닫기</button>
+      </div>
+      <div style="display:grid; gap:7px; margin-bottom:14px;">
+        <input type="text" id="lookupName" placeholder="주문자 성함" autocomplete="name" style="width:100%; padding:12px 13px; border-radius:12px; border:1px solid var(--line); background:var(--surface); color:var(--text); font-family:inherit; font-size:14px;" />
+        <div style="display:flex; gap:7px;">
+          <input type="tel" id="lookupPhone" placeholder="주문 시 입력한 연락처" autocomplete="tel" style="flex:1; min-width:0; padding:12px 13px; border-radius:12px; border:1px solid var(--line); background:var(--surface); color:var(--text); font-family:inherit; font-size:14px;" />
+          <button class="btn-primary" id="btnRunLookup" style="width:auto; margin:0; padding:0 18px; font-size:13.5px;">조회</button>
+        </div>
+      </div>
+      <div id="lookupResults" style="font-size:12.5px; line-height:1.6; color:var(--muted);">연락처를 입력하시면 주문 내역을 바로 확인할 수 있어요.</div>
+    </div>
+  </div>
+
+  <script>
+    const HF_API = 'https://hotfeed.shootjh.workers.dev';
+    const fmt = (n) => Number(n || 0).toLocaleString('ko-KR') + '원';
+    let state = {
+      deal: null,
+      next_deal: null,
+      sold_count: 0,
+      order_count: 0,
+      is_owner: false,
+      deals: [],
+      orders: [],
+      editingDealId: null,
+      qty: 1,
+      receive_type: 'delivery',
+      adminMode: false,
+      pendingImageB64: '',
+      resetImage: false,
+      detailDraft: [],
+      detailDirty: false,
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function applyInitial(data) {
+      if (!data) return;
+      if (data.deal) state.deal = data.deal;
+      state.next_deal = data.next_deal || null;
+      state.sold_count = data.sold_count || 0;
+      state.order_count = data.order_count || 0;
+      if (typeof data.is_owner === 'boolean') state.is_owner = data.is_owner;
+      if (Array.isArray(data.deals)) state.deals = data.deals;
+      if (Array.isArray(data.orders)) state.orders = data.orders;
+      if (!state.editingDealId && state.deal) state.editingDealId = state.deal.id;
+      renderAll();
+    }
+
+    function isEnded() {
+      const d = state.deal;
+      if (!d) return true;
+      if (d.is_paused) return true;
+      if (state.sold_count >= d.max_stock) return true;
+      const dl = new Date(d.deadline_iso).getTime();
+      return !isNaN(dl) && Date.now() > dl;
+    }
+
+    function renderAll() {
+      const d = state.deal;
+      if (!d) return;
+
+      const remain = Math.max(0, d.max_stock - state.sold_count);
+      const stMs = new Date(d.start_iso).getTime();
+      const dlMs = new Date(d.deadline_iso).getTime();
+      const nowMs = Date.now();
+      const upcoming = !isNaN(stMs) && nowMs < stMs;
+      const timeOver = !isNaN(dlMs) && nowMs > dlMs;
+      const soldOut = remain <= 0;
+      const ended = d.is_paused || upcoming || timeOver || soldOut;
+
+      // Topbar
+      const pill = document.getElementById('statusPill');
+      if (d.is_paused) {
+        pill.textContent = '일시중지'; pill.className = 'pill pill-end';
+      } else if (upcoming) {
+        pill.textContent = '오픈 예정'; pill.className = 'pill pill-live';
+      } else if (soldOut) {
+        pill.textContent = '완판 마감'; pill.className = 'pill pill-end';
+      } else if (timeOver) {
+        pill.textContent = '기한 종료'; pill.className = 'pill pill-end';
+      } else {
+        pill.textContent = '판매중'; pill.className = 'pill pill-live';
+      }
+
+      if (typeof hfSyncFab === 'function') hfSyncFab();
+
+      // Hero & details
+      document.getElementById('dealImage').src = `${HF_API}/api/deal-image?id=${d.id}&v=${d.image_version || 1}`;
+      document.getElementById('dealBadge').textContent = d.badge || '한정 특가';
+      document.getElementById('dealTitle').textContent = d.title;
+      document.getElementById('dealSubtitle').textContent = d.subtitle || '';
+      document.getElementById('dealDesc').textContent = d.description || '';
+
+      const ndBanner = document.getElementById('nextDealBanner');
+      if (state.next_deal) {
+        ndBanner.classList.remove('hidden');
+        const ndTime = (state.next_deal.start_iso || '').replace('T', ' ').slice(0, 16);
+        document.getElementById('nextDealText').textContent = `${state.next_deal.title} (${fmt(state.next_deal.sale_price)}) · ${ndTime} 오픈`;
+      } else {
+        ndBanner.classList.add('hidden');
+      }
+
+      const dBox = document.getElementById('detailImagesBox');
+      const dList = document.getElementById('detailImagesList');
+      const dCount = Number(d.detail_image_count || 0);
+      if (dCount > 0) {
+        dBox.classList.remove('hidden');
+        dList.innerHTML = Array.from({ length: dCount }, (_, i) =>
+          `<img src="api/detail-image/${i}?id=${d.id}&v=${d.image_version || 1}" alt="상세페이지 ${i + 1}" style="width:100%; border-radius:10px; display:block;" />`
+        ).join('');
+      } else {
+        dBox.classList.add('hidden');
+        dList.innerHTML = '';
+      }
+
+      const veil = document.getElementById('endedVeil');
+      veil.classList.toggle('hidden', !ended);
+      veil.textContent = soldOut ? 'SOLD OUT' : (d.is_paused ? '일시 중지' : (upcoming ? '오픈 예정' : '판매 종료'));
+
+      const rate = d.original_price > d.sale_price && d.original_price > 0
+        ? Math.round((1 - d.sale_price / d.original_price) * 100) : 0;
+      document.getElementById('discountRate').textContent = rate > 0 ? `${rate}%` : '';
+      document.getElementById('salePrice').textContent = fmt(d.sale_price);
+      document.getElementById('origPrice').textContent = d.original_price > d.sale_price ? fmt(d.original_price) : '';
+
+      document.getElementById('stockRemainText').textContent = `남은 수량 ${remain} / ${d.max_stock}개`;
+      document.getElementById('stockSoldText').textContent = `${state.sold_count}개 판매됨`;
+      const pct = Math.min(100, Math.round((state.sold_count / Math.max(1, d.max_stock)) * 100));
+      document.getElementById('stockBar').style.width = `${pct}%`;
+
+      const modeLabel = d.delivery_mode === 'pickup' ? '매장 픽업' : (d.delivery_mode === 'delivery' ? '택배 배송' : '택배 배송 · 매장 픽업');
+      document.getElementById('specReceive').textContent = modeLabel;
+      document.getElementById('specShip').textContent = d.shipping_fee > 0
+        ? (d.free_shipping_min > 0 ? `${fmt(d.shipping_fee)} · ${fmt(d.free_shipping_min)} 이상 무료` : fmt(d.shipping_fee))
+        : '무료';
+      const pStart = (d.start_iso || '').replace('T', ' ').slice(5, 16);
+      const pEnd = (d.deadline_iso || '').replace('T', ' ').slice(5, 16);
+      document.getElementById('specPeriod').textContent = pStart && pEnd ? `${pStart} ~ ${pEnd}` : '-';
+
+      // Receive modes
+      const seg = document.getElementById('receiveSeg');
+      if (d.delivery_mode === 'delivery') {
+        seg.classList.add('hidden');
+        state.receive_type = 'delivery';
+      } else if (d.delivery_mode === 'pickup') {
+        seg.classList.add('hidden');
+        state.receive_type = 'pickup';
+      } else {
+        seg.classList.remove('hidden');
+      }
+      seg.querySelectorAll('.seg-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.mode === state.receive_type);
+      });
+      document.getElementById('addressField').classList.toggle('hidden', state.receive_type !== 'delivery');
+      document.getElementById('pickupInfoField').classList.toggle('hidden', state.receive_type !== 'pickup');
+      document.getElementById('pickupAddressReadonly').value = d.pickup_address || '';
+
+      document.getElementById('limitHint').textContent = `1회 최대 ${d.max_per_order}개`;
+      if (state.qty > d.max_per_order) state.qty = d.max_per_order;
+      if (remain > 0 && state.qty > remain) state.qty = remain;
+      document.getElementById('qtyVal').textContent = state.qty;
+
+      const subtotal = d.sale_price * state.qty;
+      let ship = 0;
+      if (state.receive_type === 'delivery') {
+        ship = (d.free_shipping_min > 0 && subtotal >= d.free_shipping_min) ? 0 : d.shipping_fee;
+      }
+      const total = subtotal + ship;
+      document.getElementById('sumSubtotal').textContent = fmt(subtotal);
+      document.getElementById('sumShipping').textContent =
+        state.receive_type === 'pickup' ? '0원 (매장 픽업)' :
+        (ship === 0 ? '무료' : `${fmt(ship)}${d.free_shipping_min > 0 ? ` (${fmt(d.free_shipping_min)} 이상 무료)` : ''}`);
+      document.getElementById('sumTotal').textContent = fmt(total);
+      document.getElementById('paymentGuide').textContent = d.payment_guide || '';
+
+      const submitBtn = document.getElementById('btnSubmitOrder');
+      submitBtn.disabled = ended;
+      submitBtn.textContent = upcoming ? '오픈 시간 전입니다' : (ended ? (soldOut ? '품절 마감되었습니다' : '판매가 종료되었습니다') : `${fmt(total)} 주문하기`);
+
+      document.getElementById('mobCtaSub').textContent = upcoming ? '오픈 예정' : (ended ? '판매 종료' : `남은 수량 ${remain}개`);
+      document.getElementById('mobCtaPrice').textContent = fmt(total);
+      const mobBtn = document.getElementById('btnScrollOrder');
+      mobBtn.disabled = ended;
+      mobBtn.textContent = upcoming ? '오픈대기' : (ended ? '종료' : '주문하기');
+
+    }
+
+    function tickTimer() {
+      const d = state.deal;
+      if (!d) return;
+      const st = new Date(d.start_iso).getTime();
+      const dl = new Date(d.deadline_iso).getTime();
+      const now = Date.now();
+      const el = document.getElementById('timerDigits');
+      const lbl = document.getElementById('timerLabel');
+      const bar = document.getElementById('timerBar');
+      const fill = document.getElementById('timerFill');
+      const setFill = (pct) => { if (fill) fill.style.width = `${Math.max(0, Math.min(100, pct))}%`; };
+      const setUrgent = (on) => { if (bar) bar.classList.toggle('urgent', !!on); };
+      if (d.is_paused) {
+        lbl.textContent = '현재 판매 일시중지';
+        el.textContent = '--일 --:--:--';
+        setFill(0);
+        setUrgent(false);
+        return;
+      }
+      let diff = dl - now;
+      const span = dl - st;
+      let urgent = false;
+      if (!isNaN(st) && now < st) {
+        lbl.textContent = '오픈까지 남은 시간';
+        diff = st - now;
+        setFill(100);
+      } else if (isNaN(dl) || now > dl) {
+        lbl.textContent = '판매 기한이 종료되었습니다';
+        el.textContent = '00일 00:00:00';
+        setFill(0);
+        setUrgent(false);
+        return;
+      } else {
+        lbl.textContent = '마감까지 남은 시간';
+        setFill(span > 0 ? (diff / span) * 100 : 0);
+        urgent = diff < 3 * 3600 * 1000;
+      }
+      setUrgent(urgent);
+      const days = Math.floor(diff / 86400000);
+      const hrs = Math.floor((diff % 86400000) / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+      const pad = (n) => String(n).padStart(2, '0');
+      el.textContent = `${pad(days)}일 ${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+    }
+
+    async function refreshStatus() {
+      try {
+        const res = await fetch(HF_API + '/api/status');
+        if (!res.ok) return;
+        const data = await res.json();
+        applyInitial(data);
+      } catch (_) {}
+    }
+
+    // Events
+    document.getElementById('qtyMinus').onclick = () => {
+      if (state.qty > 1) { state.qty--; renderAll(); }
+    };
+    document.getElementById('qtyPlus').onclick = () => {
+      const d = state.deal;
+      const remain = Math.max(1, d.max_stock - state.sold_count);
+      if (state.qty < d.max_per_order && state.qty < remain) {
+        state.qty++; renderAll();
+      } else {
+        showToast(`최대 ${Math.min(d.max_per_order, remain)}개까지 선택 가능합니다.`);
+      }
+    };
+    document.getElementById('receiveSeg').onclick = (e) => {
+      const btn = e.target.closest('.seg-btn');
+      if (!btn) return;
+      state.receive_type = btn.dataset.mode;
+      renderAll();
+    };
+    document.getElementById('btnScrollOrder').onclick = () => {
+      document.getElementById('orderFormCard').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    document.getElementById('btnSubmitOrder').onclick = async () => {
+      const btn = document.getElementById('btnSubmitOrder');
+      btn.disabled = true;
+      try {
+        const payload = {
+          deal_id: state.deal ? state.deal.id : undefined,
+          buyer_name: document.getElementById('buyerName').value.trim(),
+          buyer_phone: document.getElementById('buyerPhone').value.trim(),
+          receive_type: state.receive_type,
+          address: document.getElementById('buyerAddress').value.trim(),
+          depositor_name: document.getElementById('depositorName').value.trim(),
+          memo: document.getElementById('buyerMemo').value.trim(),
+          qty: state.qty,
+        };
+        const res = await fetch(HF_API + '/api/order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          showToast(data.error || '주문을 처리할 수 없습니다.');
+          return;
+        }
+        const o = data.order;
+        document.getElementById('receiptBody').innerHTML = `
+          <div style="display:flex; justify-content:space-between; gap:10px; padding-bottom:9px; margin-bottom:9px; border-bottom:1px solid var(--line);">
+            <span style="color:var(--muted);">주문번호</span><strong style="font-family:'JetBrains Mono',monospace; letter-spacing:0.02em;">${o.order_no}</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:10px; margin-bottom:5px;"><span style="color:var(--muted);">주문자</span><strong>${o.buyer_name}</strong></div>
+          <div style="display:flex; justify-content:space-between; gap:10px; margin-bottom:5px;"><span style="color:var(--muted);">연락처</span><span>${o.buyer_phone}</span></div>
+          <div style="display:flex; justify-content:space-between; gap:10px; margin-bottom:5px;"><span style="color:var(--muted);">수량 · 금액</span><span>${o.qty}개 · <strong>${fmt(o.total_price)}</strong></span></div>
+          <div style="display:flex; justify-content:space-between; gap:10px; margin-bottom:5px;"><span style="color:var(--muted);">수령 방식</span><span>${o.receive_type === 'pickup' ? '매장 픽업' : '택배 배송'}</span></div>
+          <div style="display:flex; justify-content:space-between; gap:10px; margin-bottom:5px;"><span style="color:var(--muted);">주소</span><span style="text-align:right;">${o.address || '-'}</span></div>
+          <div style="display:flex; justify-content:space-between; gap:10px;"><span style="color:var(--muted);">상태</span><strong style="color:var(--accent-ink);">${o.status}</strong></div>
+        `;
+        document.getElementById('receiptModal').classList.add('open');
+        await refreshStatus();
+      } finally {
+        renderAll();
+      }
+    };
+    document.getElementById('btnCloseReceipt').onclick = () => {
+      document.getElementById('receiptModal').classList.remove('open');
+    };
+
+    // Lookup
+    document.getElementById('btnMyOrders').onclick = () => {
+      document.getElementById('lookupModal').classList.add('open');
+    };
+    document.getElementById('btnCloseLookup').onclick = () => {
+      document.getElementById('lookupModal').classList.remove('open');
+    };
+    document.getElementById('btnRunLookup').onclick = async () => {
+      const name = document.getElementById('lookupName').value.trim();
+      const phone = document.getElementById('lookupPhone').value.trim();
+      const box = document.getElementById('lookupResults');
+      if (!name) { box.textContent = '주문자 성함을 입력해 주세요.'; return; }
+      if (!phone) { box.textContent = '연락처를 입력해 주세요.'; return; }
+      box.textContent = '조회 중...';
+      let data;
+      try {
+        const res = await fetch(HF_API + '/api/my-orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, phone }),
+        });
+        data = await res.json();
+      } catch (_) { box.textContent = '주문 내역을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'; return; }
+      if (!data.ok) { box.textContent = data.error || '조회에 실패했습니다.'; return; }
+      if (!data.orders.length) { box.textContent = data.message || '해당 이름·연락처로 접수된 주문이 없습니다.'; return; }
+      box.innerHTML = data.orders.map(o => `
+        <div class="order-item" style="margin-bottom:10px; padding:12px; border:1px solid var(--line); border-radius:8px;">
+          <div class="order-head" style="margin-bottom:6px;">
+            <strong style="font-size:14px;">${o.order_no}</strong>
+            <span class="status-badge ${o.status === '발송완료' ? 'st-done' : (o.status === '취소' ? 'st-cancel' : 'st-wait')}">${o.status}</span>
+          </div>
+          ${o.deal_title ? `<div style="font-size:13px; font-weight:800; margin-bottom:6px;">${o.deal_title}</div>` : ''}
+          <div style="font-size:12px; line-height:1.65; color:var(--text);">
+            <div><strong>주문자</strong> ${o.buyer_name} (${o.buyer_phone})</div>
+            <div><strong>수량 · 금액</strong> ${o.qty}개 · 총 ${fmt(o.total_price)} (배송비 ${fmt(o.shipping_fee)})</div>
+            <div><strong>수령 방법</strong> ${o.receive_type === 'pickup' ? '🏪 매장 픽업' : '📦 택배 배송'} · ${o.address || '-'}</div>
+            ${o.depositor_name ? `<div><strong>입금자명</strong> ${o.depositor_name}</div>` : ''}
+            ${o.memo ? `<div><strong>요청사항</strong> ${o.memo}</div>` : ''}
+            <div style="color:var(--muted); margin-top:4px;">주문일시: ${o.created_at}</div>
+          </div>
+        </div>
+      `).join('');
+    };
+
+    /* ── HotFeed 안내 비서 ───────────────────── */
+    const HF_QUICK = [
+      { kind: 'stock', label: '남은 수량·마감' },
+      { kind: 'price', label: '가격·배송비' },
+      { kind: 'receive', label: '수령·픽업 방법' },
+      { kind: 'pay', label: '입금 계좌' },
+      { kind: 'desc', label: '상품 안내' },
+      { kind: 'order', label: '내 주문 확인' },
+    ];
+    // 매칭되지 않은 질문에 대한 안내 문구
+    const HF_NUDGE = '이 사이트에 등록된 상품·가격·재고·배송·입금 정보 안에서 안내해 드릴 수 있어요. 아래 빠른 질문을 눌러보세요.';
+    const HF_RULES = [
+      [/^(안녕|하이|헬로|반가)/, 'greet'],
+      [/(고마|감사|땡큐)/, 'thanks'],
+      [/(내\s*주문|주문\s*조회|주문\s*확인|주문\s*내역|배송\s*조회|송장|주문번호)/, 'order'],
+      [/(입금|계좌|은행|송금|이체|무통장)/, 'pay'],
+      [/(재고|수량|남은|남았|품절|완판|매진|솔드아웃)/, 'stock'],
+      [/(마감|언제|기한|종료|몇\s*시|몇\s*시간|남은\s*시간|시간\s*남|얼마나\s*남)/, 'stock'],
+      [/(최대|몇\s*개|몇개|제한|한도|한\s*번에)/, 'limit'],
+      [/(가격|할인|얼마|금액|비싸|싸|배송비|택배비|무료)/, 'price'],
+      [/(픽업|방문|주소|위치|어디|수령|가지러|매장|택배|배송)/, 'receive'],
+      [/(상세|설명|구성|어떤|무엇|뭐|성분|재료|원산지|보관)/, 'desc'],
+      [/(조회|확인)/, 'order'],
+      [/(주문)/, 'order'],
+    ];
+
+    const hfLive = { deal: null, at: 0 };
+    let hfStarted = false;
+    let hfAwaitPhone = false;
+    let hfPendingPhone = '';
+
+    const hfEl = (id) => document.getElementById(id);
+    const hfEsc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const hfNum = (n) => Number(n || 0).toLocaleString('ko-KR');
+    const hfWon = (n) => `${hfNum(n)}원`;
+    const hfSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    function hfSyncFab() {
+      const fab = hfEl('hfFab');
+      if (!fab) return;
+      const panel = hfEl('hfChat');
+      const open = panel && !panel.classList.contains('hidden');
+      fab.classList.toggle('hidden', !!state.adminMode || !!open);
+    }
+
+    function hfDateLabel(iso) {
+      const t = new Date(iso);
+      if (isNaN(t.getTime())) return '';
+      const wd = ['일', '월', '화', '수', '목', '금', '토'][t.getDay()];
+      const p = (n) => String(n).padStart(2, '0');
+      return `${t.getMonth() + 1}월 ${t.getDate()}일(${wd}) ${p(t.getHours())}:${p(t.getMinutes())}`;
+    }
+
+    function hfGap(ms) {
+      if (!(ms > 0)) return '0분';
+      const totalMin = Math.floor(ms / 60000);
+      const d = Math.floor(totalMin / 1440);
+      const h = Math.floor((totalMin % 1440) / 60);
+      const m = totalMin % 60;
+      const parts = [];
+      if (d) parts.push(`${d}일`);
+      if (h) parts.push(`${h}시간`);
+      if (!d && m) parts.push(`${m}분`);
+      if (!parts.length) parts.push('1분 미만');
+      return parts.join(' ');
+    }
+
+    function hfSnapshot() {
+      const d = hfLive.deal || state.deal;
+      if (!d) return null;
+      const sold = Number(d.sold_count != null ? d.sold_count : (state.sold_count || 0));
+      const maxStock = Number(d.max_stock || 0);
+      const remain = Math.max(0, maxStock - sold);
+      const now = Date.now();
+      const stMs = new Date(d.start_iso).getTime();
+      const dlMs = new Date(d.deadline_iso).getTime();
+      let key = 'live';
+      if (d.is_paused) key = 'paused';
+      else if (!isNaN(stMs) && now < stMs) key = 'upcoming';
+      else if (!isNaN(dlMs) && now > dlMs) key = 'ended';
+      else if (remain <= 0) key = 'soldout';
+      return { d, sold, remain, stMs, dlMs, now, key };
+    }
+
+    async function hfRefresh() {
+      try {
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 2500) : null;
+        const res = await fetch(HF_API + '/api/load', ctrl ? { signal: ctrl.signal, cache: 'no-store' } : { cache: 'no-store' });
+        if (timer) clearTimeout(timer);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.deal) { hfLive.deal = data.deal; hfLive.at = Date.now(); }
+        hfUpdateHead();
+      } catch (_) {}
+    }
+
+    function hfUpdateHead() {
+      const sub = hfEl('hfHeadSub');
+      if (!sub) return;
+      if (!hfLive.at) { sub.textContent = '실시간 특가 정보 확인 중'; return; }
+      const t = new Date(hfLive.at);
+      const p = (n) => String(n).padStart(2, '0');
+      sub.textContent = `실시간 특가 정보 · ${p(t.getHours())}:${p(t.getMinutes())} 기준`;
+    }
+
+    function hfAnswerStock(s) {
+      const { d, sold, remain, key } = s;
+      const head = `지금 남은 수량은 ${hfNum(remain)}개예요. (전체 ${hfNum(d.max_stock)}개 중 ${hfNum(sold)}개 판매)`;
+      if (key === 'soldout') return `아쉽지만 준비된 ${hfNum(d.max_stock)}개가 모두 판매되어 품절 마감되었어요.`;
+      if (key === 'paused') return `${head}\n현재 판매가 일시 중지된 상태라 주문은 잠시 멈춰 있어요.`;
+      if (key === 'ended') return `이 특가는 ${hfDateLabel(d.deadline_iso)}에 마감되어 지금은 주문할 수 없어요. 마감 시점 남은 수량은 ${hfNum(remain)}개였습니다.`;
+      if (key === 'upcoming') return `「${d.title}」 특가는 ${hfDateLabel(d.start_iso)}에 열려요. 오픈까지 ${hfGap(s.stMs - s.now)} 남았고, 준비 수량은 ${hfNum(d.max_stock)}개예요.`;
+      const left = s.dlMs - s.now;
+      const urgent = left < 3 * 3600 * 1000 ? '\n마감이 3시간 안으로 다가왔어요!' : '';
+      return `${head}\n마감은 ${hfDateLabel(d.deadline_iso)}까지, 약 ${hfGap(left)} 남았어요.${urgent}`;
+    }
+
+    function hfAnswerPrice(s) {
+      const d = s.d;
+      const rate = d.original_price > d.sale_price && d.original_price > 0
+        ? Math.round((1 - d.sale_price / d.original_price) * 100) : 0;
+      const lines = [`판매가 ${hfWon(d.sale_price)}${rate > 0 ? ` (정가 ${hfWon(d.original_price)}에서 ${rate}% 할인)` : ''}`];
+      if (d.delivery_mode === 'pickup') {
+        lines.push('매장 픽업 상품이라 배송비가 없어요.');
+      } else if (Number(d.shipping_fee) > 0) {
+        lines.push(`배송비 ${hfWon(d.shipping_fee)}${Number(d.free_shipping_min) > 0 ? ` · ${hfWon(d.free_shipping_min)} 이상 구매하면 무료` : ''}`);
+      } else {
+        lines.push('배송비 무료예요.');
+      }
+      const ship = d.delivery_mode === 'pickup'
+        ? 0
+        : (Number(d.free_shipping_min) > 0 && Number(d.sale_price) >= Number(d.free_shipping_min) ? 0 : Number(d.shipping_fee));
+      lines.push(`1개 주문 시 총 ${hfWon(Number(d.sale_price) + ship)}${ship > 0 ? ` (상품 ${hfWon(d.sale_price)} + 배송비 ${hfWon(ship)})` : ''}`);
+      lines.push(`한 번에 최대 ${hfNum(d.max_per_order)}개까지 주문할 수 있어요.`);
+      if (s.key === 'soldout') lines.push('지금은 준비 수량이 모두 판매되어 주문할 수 없어요.');
+      else if (s.key === 'ended') lines.push(`판매 기한(${hfDateLabel(d.deadline_iso)})이 지나 지금은 주문할 수 없어요.`);
+      else if (s.key === 'upcoming') lines.push(`${hfDateLabel(d.start_iso)} 오픈 예정이라 지금은 주문할 수 없어요.`);
+      else if (s.key === 'paused') lines.push('현재 판매가 일시 중지되어 주문할 수 없어요.');
+      return lines.join('\n');
+    }
+
+    function hfAnswerReceive(s) {
+      const d = s.d;
+      const out = [];
+      if (d.delivery_mode === 'delivery') {
+        out.push('이번 특가는 택배 배송만 가능한 상품이에요.');
+      } else if (d.delivery_mode === 'pickup') {
+        out.push('이번 특가는 매장 픽업만 가능한 상품이에요.');
+      }
+      if (d.delivery_mode !== 'pickup') {
+        const freeTxt = Number(d.shipping_fee) > 0 && Number(d.free_shipping_min) > 0 ? ` (${hfWon(d.free_shipping_min)} 이상 무료)` : '';
+        out.push(`택배 배송 · 배송비 ${Number(d.shipping_fee) > 0 ? hfWon(d.shipping_fee) : '무료'}${freeTxt}`);
+      }
+      if (d.delivery_mode !== 'delivery') {
+        out.push(`매장 픽업 · ${d.pickup_address ? d.pickup_address : '픽업 주소가 아직 등록되어 있지 않아요.'}`);
+      }
+      if (d.delivery_mode === 'both') {
+        out.push('주문서에서 택배 배송과 매장 픽업 중에 고르실 수 있어요.');
+      }
+      return out.join('\n');
+    }
+
+    function hfAnswerPay(s) {
+      const guide = String(s.d.payment_guide || '').trim();
+      const bankWord = /(은행|뱅크|농협|국민|신한|우리|하나|기업|카카오|토스|케이뱅크|수협|대구|부산|광주|전북|제주)/.test(guide);
+      const acctNo = /\d{2,6}[\s-]\d{2,6}[\s-]\d{2,6}/.test(guide) || /\d{10,16}/.test(guide.replace(/[^\d]/g, ''));
+      if (!guide) return '현재 등록된 입금 안내가 없습니다. 주문 접수 후 판매자가 입금 방법을 따로 안내드릴 거예요.';
+      if (!bankWord && !acctNo) {
+        return `등록된 입금 안내는 이렇게 되어 있어요.\n“${guide}”\n계좌번호는 아직 사이트에 등록되어 있지 않아서, 주문 접수 후 판매자가 안내드립니다.`;
+      }
+      return `등록된 입금 안내예요.\n“${guide}”`;
+    }
+
+    function hfAnswerDesc(s) {
+      const d = s.d;
+      const out = [d.title];
+      if (d.subtitle) out.push(d.subtitle);
+      if (d.description) out.push('', d.description);
+      const extra = [];
+      if (Number(d.detail_image_count) > 0) extra.push(`상품 상세 이미지 ${d.detail_image_count}장이 설명 아래에 이어져 있어요.`);
+      if (d.badge) extra.push(`배지 문구: ${d.badge}`);
+      if (extra.length) out.push('', ...extra);
+      return out.join('\n');
+    }
+
+    function hfAnswerLimit(s) {
+      const { d, remain } = s;
+      if (remain <= 0) return `한 번에 최대 ${hfNum(d.max_per_order)}개까지 주문할 수 있지만, 지금은 준비 수량이 모두 나가 주문할 수 없어요.`;
+      const nowMax = Math.min(Number(d.max_per_order), remain);
+      return `한 번에 최대 ${hfNum(d.max_per_order)}개까지 주문할 수 있어요.\n현재 남은 수량은 ${hfNum(remain)}개라서 지금은 최대 ${hfNum(nowMax)}개까지 가능해요.`;
+    }
+
+    function hfAnswerOrderIntro() {
+      return '주문은 주문서에 이름·연락처·수령 방법을 적고 주문하기를 누르면 접수돼요. 접수 후 입금 안내에 따라 입금하시면 판매자가 확인하고 준비해 드립니다.';
+    }
+
+    function hfAnswer(kind, s) {
+      if (kind === 'greet') return hfGreetingLine();
+      if (kind === 'thanks') return '도움이 되었다니 다행이에요. 더 궁금한 점이 있으면 바로 물어보세요.';
+      if (kind === 'order') return hfAnswerOrderIntro();
+      if (!s) return '지금은 화면에 표시된 특가 정보가 없어서 안내드릴 내용을 찾지 못했어요. 잠시 후 다시 열어 주세요.';
+      switch (kind) {
+        case 'stock': return hfAnswerStock(s);
+        case 'price': return hfAnswerPrice(s);
+        case 'receive': return hfAnswerReceive(s);
+        case 'pay': return hfAnswerPay(s);
+        case 'desc': return hfAnswerDesc(s);
+        case 'limit': return hfAnswerLimit(s);
+        default: return HF_NUDGE;
+      }
+    }
+
+    function hfGreetingLine() {
+      const s = hfSnapshot();
+      if (!s) return '안녕하세요, HotFeed 안내 비서예요. 지금은 표시 중인 특가가 없어 안내드릴 내용을 찾지 못했어요.';
+      const { d, remain, key } = s;
+      if (key === 'upcoming') return `안녕하세요, HotFeed 안내 비서예요. 다음 특가는 「${d.title}」 ${hfWon(d.sale_price)}이고 ${hfDateLabel(d.start_iso)}에 열려요. 궁금한 점을 눌러서 물어보세요.`;
+      if (key === 'soldout') return `안녕하세요, HotFeed 안내 비서예요. 「${d.title}」 특가는 준비 수량이 모두 나가 품절 마감되었어요.`;
+      if (key === 'ended') return `안녕하세요, HotFeed 안내 비서예요. 「${d.title}」 특가는 ${hfDateLabel(d.deadline_iso)}에 마감되었어요.`;
+      if (key === 'paused') return `안녕하세요, HotFeed 안내 비서예요. 「${d.title}」 특가는 지금 판매가 잠시 중지된 상태예요.`;
+      return `안녕하세요, HotFeed 안내 비서예요. 지금은 「${d.title}」 ${hfWon(d.sale_price)} 특가가 열려 있고, 남은 수량은 ${hfNum(remain)}개예요. 궁금한 점을 눌러서 물어보세요.`;
+    }
+
+    function hfScroll() {
+      const box = hfEl('hfMsgs');
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+
+    function hfPulseChips() {
+      const chips = hfEl('hfChips');
+      if (!chips) return;
+      chips.classList.remove('hf-pulse');
+      void chips.offsetWidth;
+      chips.classList.add('hf-pulse');
+      setTimeout(() => chips.classList.remove('hf-pulse'), 1400);
+    }
+
+    function hfPush(who, content, isHtml) {
+      const box = hfEl('hfMsgs');
+      if (!box) return;
+      const row = document.createElement('div');
+      row.className = `hf-msg ${who}`;
+      const bubble = document.createElement('div');
+      bubble.className = 'hf-bubble';
+      if (isHtml) bubble.innerHTML = content;
+      else bubble.textContent = content;
+      row.appendChild(bubble);
+      box.appendChild(row);
+      hfScroll();
+    }
+
+    async function hfBot(content, isHtml) {
+      const box = hfEl('hfMsgs');
+      if (!box) return;
+      const typing = document.createElement('div');
+      typing.className = 'hf-msg bot hf-typing';
+      typing.innerHTML = '<div class="hf-bubble"><span></span><span></span><span></span></div>';
+      box.appendChild(typing);
+      hfScroll();
+      await hfSleep(240 + Math.random() * 200);
+      typing.remove();
+      hfPush('bot', content, isHtml);
+    }
+
+    function hfAskOrder() {
+      const s = hfSnapshot();
+      const tail = s ? `\n지금 열린 특가는 「${s.d.title}」이에요.` : '';
+      hfBot(`내 주문 확인은 주문할 때 입력한 연락처로 조회할 수 있어요. 연락처를 보내주시면 성함을 한 번 더 여쭤볼게요. (예: 010-1234-5678)${tail}`);
+    }
+
+    async function hfLookupOrders(phone, name) {
+      let data = null;
+      try {
+        const res = await fetch(HF_API + '/api/my-orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, phone }),
+        });
+        data = await res.json();
+      } catch (_) { data = null; }
+      if (!data) { hfBot('주문 내역을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'); return; }
+      if (!data.ok) { hfBot(data.error || '주문 내역을 확인할 수 없어요.'); return; }
+      const list = Array.isArray(data.orders) ? data.orders : [];
+      if (!list.length) {
+        hfBot('해당 이름·연락처로 접수된 주문이 없습니다. 주문할 때 입력한 성함과 번호가 맞는지 확인해 주세요.');
+        return;
+      }
+      const cards = list.map((o) => {
+        const cls = o.status === '취소' ? 'st-cancel' : (o.status === '입금대기' ? 'st-wait' : (o.status === '결제완료' ? 'st-paid' : 'st-done'));
+        const recv = o.receive_type === 'pickup' ? '매장 픽업' : '택배 배송';
+        return '<div class="hf-order">'
+          + `<div class="hf-order-top"><strong>${hfEsc(o.order_no)}</strong><span class="status-badge ${cls}">${hfEsc(o.status)}</span></div>`
+          + `<div class="hf-order-name">${hfEsc(o.deal_title || '한정 특가 상품')}</div>`
+          + `<div class="hf-order-line">${hfEsc(hfNum(o.qty))}개 · ${hfEsc(hfWon(o.total_price))} · ${recv}</div>`
+          + (o.address ? `<div class="hf-order-line muted">${hfEsc(o.address)}</div>` : '')
+          + `<div class="hf-order-line muted">주문일시 ${hfEsc(o.created_at)}</div>`
+          + '</div>';
+      }).join('');
+      hfBot(`<div>${hfEsc(phone)}로 접수된 주문 ${hfNum(list.length)}건이에요.</div>${cards}`, true);
+    }
+
+    async function hfSubmitQuestion(text, kind) {
+      try {
+        await hfAnswerFlow(text, kind);
+      } catch (_) {
+        try { await hfBot('잠시 문제가 생겼어요. 다시 한 번 물어봐 주시겠어요?'); } catch (e) {}
+      }
+    }
+
+    async function hfAnswerFlow(text, kind) {
+      const msg = String(text || '').trim();
+      if (!msg) return;
+      hfPush('user', msg);
+
+      if (kind === 'order') { hfAwaitPhone = true; hfPendingPhone = ''; hfAskOrder(); return; }
+      if (kind) {
+        await hfRefresh();
+        await hfBot(hfAnswer(kind, hfSnapshot()));
+        return;
+      }
+
+      const digits = msg.replace(/[^\d]/g, '');
+      const looksPhone = /^01[016789]\d{7,8}$/.test(digits);
+      // 연락처를 이미 받았으면 다음 입력을 성함으로 받아 조회
+      if (hfPendingPhone) {
+        const name = msg.replace(/^(성함|이름)\s*[:：]?\s*/, '').trim();
+        if (!name || /^[\d-]+$/.test(name)) {
+          await hfBot('주문자 성함을 알려주세요. (예: 홍길동)');
+          return;
+        }
+        const phone = hfPendingPhone;
+        hfPendingPhone = '';
+        await hfLookupOrders(phone, name);
+        return;
+      }
+      if (looksPhone || (hfAwaitPhone && digits.length >= 8)) {
+        hfAwaitPhone = false;
+        hfPendingPhone = digits;
+        await hfBot(`연락처 ${digits}로 확인할게요. 주문자 성함을 알려주세요.`);
+        return;
+      }
+
+      const hit = HF_RULES.find((rule) => rule[0].test(msg));
+      const mapped = hit ? hit[1] : null;
+      if (!mapped) { await hfBot(HF_NUDGE); hfPulseChips(); return; }
+      if (mapped === 'greet') { await hfRefresh(); await hfBot(hfGreetingLine()); return; }
+      if (mapped === 'thanks') { await hfBot('도움이 되었다니 다행이에요. 더 궁금한 점이 있으면 바로 물어보세요.'); return; }
+      if (mapped === 'order') {
+        if (/(내\s*주문|조회|확인|내역|상태|송장|주문번호)/.test(msg)) { hfAwaitPhone = true; hfPendingPhone = ''; hfAskOrder(); }
+        else await hfBot(hfAnswerOrderIntro());
+        return;
+      }
+      await hfRefresh();
+      await hfBot(hfAnswer(mapped, hfSnapshot()));
+    }
+
+    async function hfOpenChat() {
+      const panel = hfEl('hfChat');
+      if (!panel) return;
+      panel.classList.remove('hidden');
+      hfSyncFab();
+      if (!hfStarted) {
+        hfStarted = true;
+        await hfRefresh();
+        await hfBot(hfGreetingLine());
+      } else {
+        hfRefresh();
+      }
+    }
+
+    function hfCloseChat() {
+      const panel = hfEl('hfChat');
+      if (!panel) return;
+      panel.classList.add('hidden');
+      hfSyncFab();
+    }
+
+    function hfInitChat() {
+      const fab = hfEl('hfFab');
+      const panel = hfEl('hfChat');
+      if (!fab || !panel) return;
+      const chips = hfEl('hfChips');
+      chips.innerHTML = HF_QUICK.map((q) => `<button type="button" class="hf-chip" data-kind="${q.kind}">${q.label}</button>`).join('');
+      chips.addEventListener('click', (e) => {
+        const btn = e.target.closest('.hf-chip');
+        if (!btn) return;
+        hfSubmitQuestion(btn.textContent.trim(), btn.dataset.kind);
+      });
+      fab.addEventListener('click', () => { hfOpenChat(); });
+      hfEl('hfClose').addEventListener('click', () => { hfCloseChat(); });
+      hfEl('hfForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = hfEl('hfInput');
+        const v = input.value.trim();
+        if (!v) return;
+        input.value = '';
+        hfSubmitQuestion(v);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !panel.classList.contains('hidden')) hfCloseChat();
+      });
+      hfSyncFab();
+    }
+    hfInitChat();
+
+    // Init
+    if (window.initialData) applyInitial(window.initialData);
+    refreshStatus();
+    setInterval(tickTimer, 1000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') refreshStatus();
+    });
+  </script>
+</body>
+</html>
